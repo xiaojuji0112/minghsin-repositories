@@ -953,6 +953,8 @@ function renderCalendar() {
     el.addEventListener("click", () => {
       calSelected = el.dataset.calDate;
       $("calDate").value = calSelected;
+      resetCalForm(); $("calDate").value = calSelected;
+      $("calSheet").classList.remove("hidden");
       renderCalendar();
     }));
   if (!$("calDate").value) $("calDate").value = calSelected;
@@ -981,8 +983,8 @@ function editEvent(id) {
   $("calSubmit").textContent = "儲存修改";
   $("calCancel").classList.remove("hidden");
   $("calDate").value = e.date; $("calTitle").value = e.title; $("calNote").value = e.note || "";
+  $("calSheet").classList.remove("hidden");
   setStatus("calStatus", "");
-  $("calPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function submitEvent() {
@@ -998,6 +1000,7 @@ async function submitEvent() {
     calSelected = date;
     calCursor = new Date(date + "T00:00:00"); calCursor.setDate(1);
     resetCalForm();
+    $("calSheet").classList.add("hidden");
     await loadState();
     setStatus("calStatus", "已儲存 " + title, "ok");
   } catch (e) { setStatus("calStatus", e.message, "error"); }
@@ -1261,6 +1264,7 @@ $("calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getM
 $("calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
 $("calSubmit").addEventListener("click", submitEvent);
 $("calCancel").addEventListener("click", resetCalForm);
+$("calClose").addEventListener("click", () => $("calSheet").classList.add("hidden"));
 $("annOpenBtn").addEventListener("click", () => { resetAnnForm(); $("annSheet").classList.remove("hidden"); });
 document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
   btn.addEventListener("click", () => {

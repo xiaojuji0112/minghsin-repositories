@@ -184,8 +184,6 @@ td.editable:active { background: #ffedd5; }
 .check-row { display: flex; gap: 22px; margin-bottom: 14px; }
 .check { display: flex; align-items: center; gap: 7px; font-size: 16px; cursor: pointer; }
 .check input { width: 21px; height: 21px; accent-color: var(--green); }
-.claim-checks { display: flex; gap: 18px; margin-top: 8px; }
-.claim-checks .check { font-size: 14px; }
 .field textarea {
   display: block; width: 100%; margin-top: 5px; padding: 11px 12px;
   border: 1px solid var(--border); border-radius: 12px; font-size: 16px;
@@ -361,7 +359,6 @@ body.locked #loginClose { display: none; }
 .ann-comment-form input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font:inherit; font-size:14px; }
 
 .fund-table td { white-space:normal; word-break:break-word; overflow-wrap:anywhere; line-height:1.55; vertical-align:middle; }
-.fund-table td:nth-child(2) { min-width:220px; }
 .fund-table th, .fund-table td { padding-top:14px; padding-bottom:14px; }
 
 .fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:340px; width:340px; }

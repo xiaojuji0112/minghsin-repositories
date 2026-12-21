@@ -920,7 +920,7 @@ function resetCalForm() {
   $("calFormTitle").textContent = "新增行程";
   $("calSubmit").textContent = "新增行程";
   $("calCancel").classList.add("hidden");
-  $("calTitle").value = ""; $("calNote").value = "";
+  $("calTitle").value = ""; $("calTime").value = "";
   setStatus("calStatus", "");
 }
 
@@ -931,7 +931,7 @@ function renderCalendar() {
   const today = isoDate(new Date());
   if (!calSelected) calSelected = today;
   const byDate = new Map();
-  for (const e of state.events || []) {
+  for (const e of [...(state.events || [])].sort((a,b)=>String(a.note||"99").localeCompare(String(b.note||"99")))) {
     if (!byDate.has(e.date)) byDate.set(e.date, []);
     byDate.get(e.date).push(e);
   }
@@ -945,7 +945,7 @@ function renderCalendar() {
     const evs = byDate.get(iso) || [];
     html += `<div class="cal-cell ${d.getMonth() !== m ? "other" : ""} ${iso === today ? "today" : ""} ${iso === calSelected ? "selected" : ""}" data-cal-date="${iso}">
       <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}${holiday ? ` <span class="cal-holiday">${holiday}</span>` : ""}</div>
-      ${evs.map((e) => `<div class="cal-event" style="font-size:${Math.max(window.innerWidth>=1000?14:11,Math.round((e.title.length<=4?12:e.title.length<=6?11:e.title.length<=8?10:e.title.length<=11?9:e.title.length<=15?8:7)*(window.innerWidth>=1000?(evs.length>1?1.3:1.7):1)))}px">${esc(e.title)}</div>`).join("")}
+      ${evs.map((e) => `<div class="cal-event" style="font-size:${Math.max(window.innerWidth>=1000?14:11,Math.round((e.title.length<=4?12:e.title.length<=6?11:e.title.length<=8?10:e.title.length<=11?9:e.title.length<=15?8:7)*(window.innerWidth>=1000?(evs.length>1?1.3:1.7):1)))}px">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</div>`).join("")}
     </div>`;
   }
   $("calGrid").innerHTML = html;
@@ -962,7 +962,7 @@ function renderCalendar() {
   $("calDayList").innerHTML =
     `<h2 style="margin-top:14px">${calSelected} 的行程</h2>` +
     (dayEvents.length ? dayEvents.map((e) => `
-      <div class="cal-row"><b>${esc(e.title)}</b>${e.note ? `<br>${esc(e.note)}` : ""}
+      <div class="cal-row"><b>${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</b>
         <br><span class="a-time">${esc(e.author || "")}</span>
         <div class="row-actions">
           <button type="button" data-event-edit="${e.id}">修改</button>
@@ -982,7 +982,7 @@ function editEvent(id) {
   $("calFormTitle").textContent = "修改行程";
   $("calSubmit").textContent = "儲存修改";
   $("calCancel").classList.remove("hidden");
-  $("calDate").value = e.date; $("calTitle").value = e.title; $("calNote").value = e.note || "";
+  $("calDate").value = e.date; $("calTitle").value = e.title; $("calTime").value = /^\d{2}:\d{2}$/.test(e.note||"") ? e.note : "";
   $("calSheet").classList.remove("hidden");
   setStatus("calStatus", "");
 }
@@ -990,7 +990,7 @@ function editEvent(id) {
 async function submitEvent() {
   const date = $("calDate").value, title = $("calTitle").value.trim();
   if (!date || !title) { setStatus("calStatus", "請選日期並輸入行程", "error"); return; }
-  const body = { date, title, note: $("calNote").value.trim() };
+  const body = { date, title, note: $("calTime").value };
   $("calSubmit").disabled = true;
   try {
     if (editingEventId)

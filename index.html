@@ -128,14 +128,12 @@
     </div>
     <p class="hint claims-hint">零用金請領：點一個人看他的明細、證明與請款狀態。</p>
     <div id="claimsPeople" class="people-list"></div>
-    <p id="claimsStatus" class="status"></p>
   </section>
 
   <section id="view-board" class="view">
     <div id="todoReminder" class="todo-reminder hidden"></div>
     <button id="annOpenBtn" class="primary-btn" type="button" style="margin-bottom:14px">發布公告</button>
     <div id="boardList" class="board-list"></div>
-    <p id="boardStatus" class="status"></p>
   </section>
   <section id="view-contacts" class="view">
     <div id="contactsGate" class="panel hidden">
@@ -201,8 +199,8 @@
           <input id="calTitle" type="text" maxlength="80" placeholder="例如 澆置混凝土">
         </label>
       </div>
-      <label class="field">備註
-        <input id="calNote" type="text" maxlength="300" placeholder="備註（可空）">
+      <label class="field">時間（可空）
+        <input id="calTime" type="time">
       </label>
       <button id="calSubmit" class="primary-btn" type="button">新增行程</button>
       <button id="calCancel" class="chip-btn hidden" type="button">取消修改</button>
@@ -213,7 +211,6 @@
   <section id="view-todos" class="view">
     <button id="todoOpenBtn" class="primary-btn" type="button" style="margin-bottom:14px">＋ 新增待辦</button>
     <div id="todoList"></div>
-    <p id="todoStatus" class="status"></p>
   </section>
   <section id="view-audit" class="view">
     <div class="panel">
@@ -261,7 +258,6 @@
       </div>
       <div class="table-wrap"><table id="fundTable" class="fund-table"></table></div>
       <div id="fundTotalRow" style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--border);font-weight:800"></div>
-      <p id="fundStatus" class="status"></p>
     </div>
   </section>
 </main>
@@ -474,6 +470,6 @@
   </div>
 </div>
 
-<script src="app.js?v=74"></script>
+<script src="app.js?v=76"></script>
 </body>
 </html>

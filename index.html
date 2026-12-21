@@ -67,10 +67,13 @@
     </div>
 
     <div id="adminPanel" class="hidden">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-        <button id="auditOpenBtn" class="chip-btn" type="button">操作紀錄</button>
+      <div class="segmented" style="margin-bottom:12px">
+        <button type="button" class="seg active" data-admin-tab="accounts">帳號管理</button>
+        <button type="button" class="seg" data-admin-tab="people">人員管理</button>
+        <button type="button" class="seg" data-admin-tab="settings">管理員設定</button>
+        <button type="button" class="seg" data-admin-tab="audit">操作紀錄</button>
       </div>
-      <div class="panel">
+      <div class="panel" data-admin-panel="accounts">
         <h2>帳號管理</h2>
         <div id="accountList" class="detail-list"></div>
         <label class="field">新帳號
@@ -88,7 +91,7 @@
         <button id="addAccountBtn" class="primary-btn" type="button">新增帳號</button>
         <p id="accountStatus" class="status"></p>
       </div>
-      <div class="panel">
+      <div class="panel hidden" data-admin-panel="people">
         <h2>新增人員</h2>
         <div class="field-row">
           <input id="newPersonName" class="grow text-input" type="text" maxlength="30" placeholder="姓名">
@@ -99,7 +102,7 @@
         <div id="peopleAdminList"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel hidden" data-admin-panel="settings">
         <h2>管理員設定</h2>
         <label class="field">目前密碼
           <input id="oldPassword" type="password" autocomplete="current-password">
@@ -468,6 +471,6 @@
   </div>
 </div>
 
-<script src="app.js?v=69"></script>
+<script src="app.js?v=70"></script>
 </body>
 </html>

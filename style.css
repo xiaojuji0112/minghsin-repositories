@@ -17,10 +17,7 @@ body {
   background: var(--green); color: #fff;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark {
-  width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
-  border: 2px solid rgba(255,255,255,.65); display: block;
-}
+.brand-mark { width:44px; height:44px; object-fit:contain; }
 .brand h1 { font-size: 17px; line-height: 1.15; }
 .brand p { font-size: 12px; opacity: .85; }
 .admin-btn {

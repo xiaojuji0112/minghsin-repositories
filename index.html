@@ -82,19 +82,7 @@
       <div class="panel" data-admin-panel="accounts">
         <h2>帳號管理</h2>
         <div id="accountList" class="detail-list"></div>
-        <label class="field">新帳號
-          <input id="newUsername" type="text" maxlength="40" placeholder="帳號名稱" autocomplete="off">
-        </label>
-        <label class="field">密碼
-          <input id="newAccountPassword" type="password" placeholder="至少 6 個字元" autocomplete="new-password">
-        </label>
-        <label class="field">身分
-          <select id="newAccountRole">
-            <option value="employee">員工</option>
-            <option value="admin">管理員</option>
-          </select>
-        </label>
-        <button id="addAccountBtn" class="primary-btn" type="button">新增帳號</button>
+        <button id="addAccountOpenBtn" class="primary-btn" type="button">＋ 新增帳號</button>
         <p id="accountStatus" class="status"></p>
       </div>
       <div class="panel hidden" data-admin-panel="people">
@@ -266,6 +254,26 @@
       <div id="fundTotalRow" style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--border);font-weight:800"></div>
     </div>
   </section>
+  <div id="accountSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <button id="accountClose" class="sheet-close" type="button">✕</button>
+      <h2>新增帳號</h2>
+      <label class="field">新帳號
+        <input id="newUsername" type="text" maxlength="40" placeholder="帳號名稱" autocomplete="off">
+      </label>
+      <label class="field">密碼
+        <input id="newAccountPassword" type="password" placeholder="至少 6 個字元" autocomplete="new-password">
+      </label>
+      <label class="field">身分
+        <select id="newAccountRole">
+          <option value="employee">員工</option>
+          <option value="admin">管理員</option>
+        </select>
+      </label>
+      <button id="addAccountBtn" class="primary-btn" type="button">新增帳號</button>
+      <p id="accountSheetStatus" class="status"></p>
+    </div>
+  </div>
 </main>
 
 <nav class="bottom-nav">
@@ -476,6 +484,6 @@
   </div>
 </div>
 
-<script src="app.js?v=86"></script>
+<script src="app.js?v=90"></script>
 </body>
 </html>

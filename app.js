@@ -1231,11 +1231,13 @@ $("loginClose").addEventListener("click", () => {
 $("loginSheet").addEventListener("click", (e) => {
   if (e.target === $("loginSheet") && me()) $("loginSheet").classList.add("hidden");
 });
+$("addAccountOpenBtn").addEventListener("click", () => $("accountSheet").classList.remove("hidden"));
+$("accountClose").addEventListener("click", () => $("accountSheet").classList.add("hidden"));
 $("addAccountBtn").addEventListener("click", async () => {
   const username = $("newUsername").value.trim();
   const password = $("newAccountPassword").value;
-  if (!username) { setStatus("accountStatus", "請輸入帳號", "error"); return; }
-  if (password.length < 6) { setStatus("accountStatus", "密碼至少 6 個字元", "error"); return; }
+  if (!username) { setStatus("accountSheetStatus", "請輸入帳號", "error"); return; }
+  if (password.length < 6) { setStatus("accountSheetStatus", "密碼至少 6 個字元", "error"); return; }
   try {
     await api("/api/accounts", {
       method: "POST",
@@ -1243,6 +1245,7 @@ $("addAccountBtn").addEventListener("click", async () => {
     });
     $("newUsername").value = ""; $("newAccountPassword").value = "";
     await loadState();
+    $("accountSheet").classList.add("hidden");
     setStatus("accountStatus", "已新增帳號 " + username, "ok");
   } catch (e) { setStatus("accountStatus", e.message, "error"); }
 });

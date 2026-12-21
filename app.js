@@ -1262,7 +1262,14 @@ $("calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getM
 $("calSubmit").addEventListener("click", submitEvent);
 $("calCancel").addEventListener("click", resetCalForm);
 $("annOpenBtn").addEventListener("click", () => { resetAnnForm(); $("annSheet").classList.remove("hidden"); });
-$("auditOpenBtn").addEventListener("click", () => { auditPage = 0; renderAudit(); currentSection = "audit"; showView(); });
+document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    const t = btn.dataset.adminTab;
+    if (t === "audit") { auditPage = 0; renderAudit(); currentSection = "audit"; showView(); return; }
+    document.querySelectorAll("[data-admin-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll("[data-admin-panel]").forEach((pn) =>
+      pn.classList.toggle("hidden", pn.dataset.adminPanel !== t));
+  }));
 $("auditBackBtn").addEventListener("click", () => { currentSection = "admin"; showView(); });
 $("auditPrev").addEventListener("click", () => { auditPage--; renderAudit(); });
 $("auditNext").addEventListener("click", () => { auditPage++; renderAudit(); });

@@ -367,3 +367,9 @@ body.locked #loginClose { display: none; }
 .fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:340px; width:340px; }
 .fund-table th:nth-child(3), .fund-table td:nth-child(3) { width:150px; padding-left:16px; }
 @media (max-width:640px){ .fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:200px; width:200px; } }
+
+.sheet { position:relative; }
+.sheet-close { position:absolute; top:14px; right:14px; width:34px; height:34px; border:0; border-radius:50%;
+  background:rgba(0,0,0,.06); color:#555; font-size:16px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; }
+.sheet-close:active { background:rgba(0,0,0,.14); }

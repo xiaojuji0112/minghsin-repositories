@@ -363,3 +363,7 @@ body.locked #loginClose { display: none; }
 .fund-table td { white-space:normal; word-break:break-word; overflow-wrap:anywhere; line-height:1.55; vertical-align:middle; }
 .fund-table td:nth-child(2) { min-width:220px; }
 .fund-table th, .fund-table td { padding-top:14px; padding-bottom:14px; }
+
+.fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:340px; width:340px; }
+.fund-table th:nth-child(3), .fund-table td:nth-child(3) { width:150px; padding-left:16px; }
+@media (max-width:640px){ .fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:200px; width:200px; } }

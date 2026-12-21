@@ -367,3 +367,8 @@ body.locked #loginClose { display: none; }
   background:rgba(0,0,0,.06); color:#555; font-size:16px; line-height:1; cursor:pointer;
   display:flex; align-items:center; justify-content:center; }
 .sheet-close:active { background:rgba(0,0,0,.14); }
+
+@media (max-width:640px){
+  .nav-btn { font-size:15px; padding:14px 2px calc(14px + env(safe-area-inset-bottom)); }
+  .nav-btn .nav-ico, .nav-btn svg { width:26px; height:26px; }
+}

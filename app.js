@@ -1219,7 +1219,7 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
 $("adminBtn").addEventListener("click", () => {
-  if (isAdmin()) { currentSection = "meal"; currentMealTab = "admin"; showView(); }
+  if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");
 });
 $("loginClose").addEventListener("click", () => {
@@ -1263,7 +1263,7 @@ $("calSubmit").addEventListener("click", submitEvent);
 $("calCancel").addEventListener("click", resetCalForm);
 $("annOpenBtn").addEventListener("click", () => { resetAnnForm(); $("annSheet").classList.remove("hidden"); });
 $("auditOpenBtn").addEventListener("click", () => { auditPage = 0; renderAudit(); currentSection = "audit"; showView(); });
-$("auditBackBtn").addEventListener("click", () => { currentSection = "meal"; currentMealTab = "admin"; showView(); });
+$("auditBackBtn").addEventListener("click", () => { currentSection = "admin"; showView(); });
 $("auditPrev").addEventListener("click", () => { auditPage--; renderAudit(); });
 $("auditNext").addEventListener("click", () => { auditPage++; renderAudit(); });
 $("fundNavBtn").addEventListener("click", () => { currentSection = "fund"; showView(); renderFund(); });

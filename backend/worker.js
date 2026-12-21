@@ -1,4 +1,4 @@
-// Minghsin Money API — public read, admin-only write.
+// 明新工務所 API
 // Balances are always computed from the transaction ledger, never stored.
 const CORS = {
   "Access-Control-Allow-Origin": "*",

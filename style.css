@@ -359,3 +359,7 @@ body.locked #loginClose { display: none; }
 .ann-comment-del { border:0; background:none; color:var(--red); font-size:12px; cursor:pointer; padding:0 2px; }
 .ann-comment-form { display:flex; gap:8px; margin-top:8px; }
 .ann-comment-form input { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font:inherit; font-size:14px; }
+
+.fund-table td { white-space:normal; word-break:break-word; overflow-wrap:anywhere; line-height:1.55; vertical-align:middle; }
+.fund-table td:nth-child(2) { min-width:220px; }
+.fund-table th, .fund-table td { padding-top:14px; padding-bottom:14px; }

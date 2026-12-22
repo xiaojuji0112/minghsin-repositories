@@ -419,9 +419,9 @@ html, body { min-height:100dvh; }
 .board-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .board-head .page-title { margin:4px 0 10px; }
 .board-publish { width:auto; padding:10px 18px; font-size:15px; background:var(--green); }
-.board-cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.board-cats { display:flex; gap:6px; flex-wrap:nowrap; margin-bottom:14px; }
 .board-cat { border:1px solid var(--border); background:var(--card); color:var(--muted);
-  border-radius:999px; padding:7px 16px; font-size:14px; font-weight:700; cursor:pointer; }
+  border-radius:999px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
 .board-cat.active { background:var(--green); border-color:var(--green); color:#fff; }
 .ann-card { cursor:pointer; border-left:4px solid var(--green); }
 .ann-card.cat-工地通知 { border-left-color:var(--orange); }

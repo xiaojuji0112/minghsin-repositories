@@ -964,7 +964,8 @@ function resetCalForm() {
   $("calFormTitle").textContent = "新增行程";
   $("calSubmit").textContent = "新增行程";
   $("calCancel").classList.add("hidden");
-  $("calTitle").value = ""; $("calTime").value = "";
+  $("calDelete").classList.add("hidden");
+  $("calTitle").value = ""; $("calTime").value = ""; $("calCategory").value = "施工";
   setStatus("calStatus", "");
 }
 
@@ -1010,24 +1011,20 @@ function renderCalendar() {
     `<span class="cal-count">共 ${dayEvents.length} 項</span></div>` +
     `<div class="cal-day-scroll">` +
     (dayEvents.length ? dayEvents.map((e) => `
-      <div class="cal-item">
-        <span class="cal-time">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) : "全天"}</span>
+      <div class="cal-item" data-event-open="${e.id}">
+        <span class="cal-time cal-time-${esc(e.category || "施工")}">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) : "全天"}</span>
         <div class="cal-item-main"><div class="cal-item-title">${esc(e.title)}</div>
           <div class="cal-item-author">${esc(e.author || "")}</div></div>
-        <div class="row-actions" style="margin-top:0">
-          <button type="button" data-event-edit="${e.id}">修改</button>
-          <button type="button" class="del" data-event-del="${e.id}">刪除</button>
-        </div></div>`).join("")
+        <span class="cal-tag cal-tag-${esc(e.category || "施工")}">${esc(e.category || "施工")}</span>
+      </div>`).join("")
       : `<div class="empty">這天還沒有行程</div>`) + `</div>` +
     `<button id="calAddBtn" class="primary-btn" type="button">＋ 新增行程</button>`;
   $("calAddBtn").addEventListener("click", () => {
     resetCalForm(); $("calDate").value = calSelected;
     $("calSheet").classList.remove("hidden");
   });
-  document.querySelectorAll("[data-event-edit]").forEach((el) =>
-    el.addEventListener("click", () => editEvent(Number(el.dataset.eventEdit))));
-  document.querySelectorAll("[data-event-del]").forEach((el) =>
-    el.addEventListener("click", () => deleteEvent(Number(el.dataset.eventDel))));
+  document.querySelectorAll("[data-event-open]").forEach((el) =>
+    el.addEventListener("click", () => editEvent(Number(el.dataset.eventOpen))));
 }
 
 function editEvent(id) {
@@ -1037,7 +1034,9 @@ function editEvent(id) {
   $("calFormTitle").textContent = "修改行程";
   $("calSubmit").textContent = "儲存修改";
   $("calCancel").classList.remove("hidden");
+  $("calDelete").classList.remove("hidden");
   $("calDate").value = e.date; $("calTitle").value = e.title; $("calTime").value = /^\d{2}:\d{2}$/.test(e.note||"") ? e.note : "";
+  $("calCategory").value = e.category || "施工";
   $("calSheet").classList.remove("hidden");
   setStatus("calStatus", "");
 }
@@ -1045,7 +1044,7 @@ function editEvent(id) {
 async function submitEvent() {
   const date = $("calDate").value, title = $("calTitle").value.trim();
   if (!date || !title) { setStatus("calStatus", "請選日期並輸入行程", "error"); return; }
-  const body = { date, title, note: $("calTime").value };
+  const body = { date, title, note: $("calTime").value, category: $("calCategory").value };
   $("calSubmit").disabled = true;
   try {
     if (editingEventId)
@@ -1068,6 +1067,7 @@ async function deleteEvent(id) {
   try {
     await api("/api/events/" + id, { method: "DELETE" });
     if (editingEventId === id) resetCalForm();
+    $("calSheet").classList.add("hidden");
     await loadState();
   } catch (err) { alert(err.message); }
 }
@@ -1324,6 +1324,7 @@ $("myChangePwBtn").addEventListener("click", changeMyPassword);
 $("exportBtn").addEventListener("click", exportMonthCsv);
 $("calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
 $("calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+$("calDelete").addEventListener("click", () => { if (editingEventId) deleteEvent(editingEventId); });
 $("calToday").addEventListener("click", () => { calCursor = new Date(); calSelected = isoDate(new Date()); renderCalendar(); });
 $("calSubmit").addEventListener("click", submitEvent);
 $("calCancel").addEventListener("click", resetCalForm);

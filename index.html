@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=120">
+<link rel="stylesheet" href="style.css?v=121">
 </head>
 <body>
 <header class="topbar">
@@ -199,10 +199,14 @@
           <input id="calTitle" type="text" maxlength="80" placeholder="例如 澆置混凝土">
         </label>
       </div>
+      <label class="field">分類
+        <select id="calCategory"><option>施工</option><option>材料</option><option>會議</option><option>其他</option></select>
+      </label>
       <label class="field">時間（可空）
         <input id="calTime" type="time">
       </label>
       <button id="calSubmit" class="primary-btn" type="button">新增行程</button>
+      <button id="calDelete" class="primary-btn danger hidden" type="button">刪除</button>
       <button id="calCancel" class="chip-btn hidden" type="button">取消修改</button>
       <p id="calStatus" class="status"></p>
     </div>
@@ -575,6 +579,6 @@
   </div>
 </div>
 
-<script src="app.js?v=120"></script>
+<script src="app.js?v=121"></script>
 </body>
 </html>

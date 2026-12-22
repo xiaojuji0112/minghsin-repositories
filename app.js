@@ -1402,7 +1402,6 @@ function renderAssetItems() {
     const n = (st) => us.filter(u => u.status === st).length;
     return `<button type="button" class="overview-row asset-item-row" data-asset-item="${i.id}">
       <span class="asset-item-main"><span class="asset-item-name">${esc(i.name)}</span>
-      <span class="d-note">${esc(i.brand || "—")}${i.model ? " · " + esc(i.model) : ""}</span>
       <span class="d-note">總 ${us.length} · 正常 ${n("正常使用")} · 故障 ${n("故障損壞")} · 維修中 ${n("維修中")}</span></span>
       <span class="overview-arrow">›</span></button>`;
   }).join("") : `<div class="overview-row">這個分類還沒有品項</div>`;
@@ -1417,9 +1416,11 @@ function renderAssetUnits() {
   if (!item) return;
   $("assetItemTitle").textContent = item.name;
   const us = unitsOf(item.id);
+  const itemPhoto = assetPhotosOf(item)[0];
   $("assetUnitList").innerHTML = us.length ? us.map(u => `
     <button type="button" class="overview-row" data-asset-unit="${u.id}">
-      <span>${esc(u.code)}<span class="d-note asset-unit-sub">${esc(u.keeper || "")}</span></span>
+      ${itemPhoto ? `<img class="asset-thumb" src="${itemPhoto}" alt="">` : ""}
+      <span>${esc(u.code)}<span class="d-note asset-unit-sub">${esc(item.brand || "")}${item.model ? " · " + esc(item.model) : ""}${item.spec ? " · " + esc(item.spec) : ""}</span><span class="d-note asset-unit-sub">${esc(u.keeper || "")}</span></span>
       <span class="count-badge asset-status-${u.status}">${esc(u.status)}</span>
       <span class="overview-arrow">›</span></button>`).join("")
     : `<div class="overview-row">沒有設備</div>`;

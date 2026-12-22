@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=114">
+<link rel="stylesheet" href="style.css?v=117">
 </head>
 <body>
 <header class="topbar">
@@ -177,12 +177,15 @@
     </div>
   </section>
   <section id="view-calendar" class="view">
-    <div class="toolbar">
-      <button id="calPrev" class="chip-btn" type="button">‹ 上個月</button>
-      <strong id="calLabel" class="month-label"></strong>
-      <button id="calNext" class="chip-btn" type="button">下個月 ›</button>
-    </div>
+    <div class="board-head"><div><h2 class="page-title" style="margin-bottom:2px">行事曆</h2>
+      <div id="calLabel" class="hint"></div></div>
+      <div class="cal-nav">
+        <button id="calPrev" class="cal-nav-btn" type="button">‹</button>
+        <button id="calNext" class="cal-nav-btn" type="button">›</button>
+        <button id="calToday" class="cal-today-btn" type="button">今天</button>
+      </div></div>
     <div class="cal-grid" id="calGrid"></div>
+    <div id="calDayList"></div>
   </section>
   <div id="calSheet" class="sheet-backdrop hidden">
     <div class="sheet">
@@ -202,7 +205,6 @@
       <button id="calSubmit" class="primary-btn" type="button">新增行程</button>
       <button id="calCancel" class="chip-btn hidden" type="button">取消修改</button>
       <p id="calStatus" class="status"></p>
-      <div id="calDayList"></div>
     </div>
   </div>
   <section id="view-todos" class="view">
@@ -573,6 +575,6 @@
   </div>
 </div>
 
-<script src="app.js?v=113"></script>
+<script src="app.js?v=117"></script>
 </body>
 </html>

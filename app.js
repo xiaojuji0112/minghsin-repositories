@@ -988,7 +988,7 @@ function renderCalendar() {
     const red = wd === 0 || wd === 6 || holiday;
     const evs = byDate.get(iso) || [];
     html += `<div class="cal-cell ${d.getMonth() !== m ? "other" : ""} ${iso === today ? "today" : ""} ${iso === calSelected ? "selected" : ""}" data-cal-date="${iso}">
-      <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}${holiday ? ` <span class="cal-holiday">${holiday}</span>` : ""}</div>
+      <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}${evs.length ? `<span class="cal-dot"></span>` : ""}${holiday ? ` <span class="cal-holiday">${holiday}</span>` : ""}</div>
       ${evs.map((e) => `<div class="cal-event" style="font-size:${Math.max(window.innerWidth>=1000?14:11,Math.round((e.title.length<=4?12:e.title.length<=6?11:e.title.length<=8?10:e.title.length<=11?9:e.title.length<=15?8:7)*(window.innerWidth>=1000?(evs.length>1?1.3:1.7):1)))}px">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</div>`).join("")}
     </div>`;
   }
@@ -996,23 +996,31 @@ function renderCalendar() {
   document.querySelectorAll("[data-cal-date]").forEach((el) =>
     el.addEventListener("click", () => {
       calSelected = el.dataset.calDate;
-      $("calDate").value = calSelected;
-      resetCalForm(); $("calDate").value = calSelected;
-      $("calSheet").classList.remove("hidden");
       renderCalendar();
     }));
   if (!$("calDate").value) $("calDate").value = calSelected;
   const dayEvents = byDate.get(calSelected) || [];
+  const selDate = new Date(calSelected + "T00:00:00");
+  const weekNames = ["日","一","二","三","四","五","六"];
   $("calDayList").innerHTML =
-    `<h2 style="margin-top:14px">${calSelected} 的行程</h2>` +
+    `<div class="cal-day-head"><div><span style="font-size:19px;font-weight:800">${calSelected === today ? "本日行程" : "當日行程"}</span>` +
+    `<span class="cal-date-label">${selDate.getMonth() + 1}月${selDate.getDate()}日 星期${weekNames[selDate.getDay()]}</span></div>` +
+    `<span class="cal-count">共 ${dayEvents.length} 項</span></div>` +
     (dayEvents.length ? dayEvents.map((e) => `
-      <div class="cal-row"><b>${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</b>
-        <br><span class="a-time">${esc(e.author || "")}</span>
-        <div class="row-actions">
+      <div class="cal-item">
+        <span class="cal-time">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) : "全天"}</span>
+        <div class="cal-item-main"><div class="cal-item-title">${esc(e.title)}</div>
+          <div class="cal-item-author">${esc(e.author || "")}</div></div>
+        <div class="row-actions" style="margin-top:0">
           <button type="button" data-event-edit="${e.id}">修改</button>
           <button type="button" class="del" data-event-del="${e.id}">刪除</button>
         </div></div>`).join("")
-      : `<div class="empty">這天還沒有行程</div>`);
+      : `<div class="empty">這天還沒有行程</div>`) +
+    `<button id="calAddBtn" class="primary-btn" type="button">＋ 新增行程</button>`;
+  $("calAddBtn").addEventListener("click", () => {
+    resetCalForm(); $("calDate").value = calSelected;
+    $("calSheet").classList.remove("hidden");
+  });
   document.querySelectorAll("[data-event-edit]").forEach((el) =>
     el.addEventListener("click", () => editEvent(Number(el.dataset.eventEdit))));
   document.querySelectorAll("[data-event-del]").forEach((el) =>
@@ -1313,6 +1321,7 @@ $("myChangePwBtn").addEventListener("click", changeMyPassword);
 $("exportBtn").addEventListener("click", exportMonthCsv);
 $("calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
 $("calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+$("calToday").addEventListener("click", () => { calCursor = new Date(); calSelected = isoDate(new Date()); renderCalendar(); });
 $("calSubmit").addEventListener("click", submitEvent);
 $("calCancel").addEventListener("click", resetCalForm);
 $("calClose").addEventListener("click", () => $("calSheet").classList.add("hidden"));

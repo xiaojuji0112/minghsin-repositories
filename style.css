@@ -443,3 +443,7 @@ html, body { min-height:100dvh; }
   display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; }
 .ann-stats { display:flex; gap:16px; }
 #annDetailBody .ann-body { white-space:pre-wrap; word-break:break-word; line-height:1.7; font-size:15px; }
+
+.bottom-nav .nav-btn { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.bottom-nav .nav-btn svg { width:24px; height:24px; }
+.nav-btn.active { color:#4da3ff; box-shadow:inset 0 -3px 0 var(--orange); }

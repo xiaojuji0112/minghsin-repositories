@@ -60,7 +60,6 @@ main { max-width: 880px; margin: 0 auto; padding: 14px 14px 24px; }
 .person-card .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .person-card.negative { background: #1e3328; border-color: #2a5a3c; }
 .person-card.negative .balance { color: var(--green-2); }
-.person-card.low .meta { color: var(--orange); font-weight: 700; }
 .status { min-height: 20px; font-size: 14px; color: var(--muted); margin-top: 10px; }
 .status.error { color: var(--red); }
 .status.ok { color: var(--green-2); }
@@ -122,7 +121,7 @@ td.editable:active { background: #3a2c1c; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .nav-btn { flex: 1; border: 0; background: transparent; padding: 14px 0 12px; font-size: 15px; color: var(--muted); cursor: pointer; }
-.nav-btn.active { color: var(--green); font-weight: 800; box-shadow: inset 0 3px 0 var(--orange); }
+.nav-btn.active { font-weight: 800; }
 .hidden { display: none !important; }
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45);
@@ -188,7 +187,7 @@ td.editable:active { background: #3a2c1c; }
   background: var(--card); color: var(--text); font-family: inherit; resize: vertical;
 }
 .board-list { display: flex; flex-direction: column; gap: 12px; }
-.ann-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.ann-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; cursor:pointer; border-left:4px solid var(--green); }
 .ann-card h3 { font-size: 18px; margin-bottom: 6px; }
 .ann-card .ann-date { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 .ann-card .ann-body { font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
@@ -197,23 +196,21 @@ td.editable:active { background: #3a2c1c; }
 
 body.locked main, body.locked .bottom-nav { display: none; }
 body.locked #loginClose { display: none; }
-.contact-table { font-size: 15px; }
-.contact-table th, .contact-table td { text-align: left; padding: 10px 12px; }
+.contact-table th, .contact-table td { text-align: left; }
 .contact-table th:first-child, .contact-table td:first-child { position: static; }
 .contact-table th:nth-child(2) { position: static; width: auto; min-width: 0; max-width: none; }
 .contact-table .c-name { font-weight: 800; }
-.contact-table .phone { color: var(--green); font-weight: 700; text-decoration: none; }
+.contact-table .phone { color: var(--green); font-weight: 700; text-decoration: none; white-space:nowrap; }
 .contact-table .c-note { color: var(--muted); }
 .contact-table .c-empty { text-align: center; color: var(--muted); padding: 24px 0; }
 .contact-table .row-actions { margin-top: 0; justify-content: flex-start; }
 
-.low-alert { background: #33291d; border: 1px solid #5a4a2a; color: #f2c94c; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
 #exportBtn { margin-bottom: 8px; }
 #sheetLogoutBtn { margin-top: 12px; width: 100%; }
 .contacts-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .contact-table { width:max-content; min-width:100%; font-size: 14px; }
 .contact-table th, .contact-table td { padding: 8px 10px; }
-.contact-table .phone { white-space:nowrap; }
+
 .contact-table td.c-wrap6 { width:6em; min-width:6em; max-width:6em; white-space:normal; word-break:break-all; }
 .contact-table td.c-wrap10 { width:10em; min-width:10em; max-width:10em; white-space:normal; word-break:break-all; }
 @media (max-width: 640px) {
@@ -331,7 +328,7 @@ body.locked #loginClose { display: none; }
 #claimSheet .sheet { max-width: 960px; }
 .claim-table { font-size: 15px; }
 .claim-table th { padding: 12px 10px; }
-.claim-table td { padding: 14px 10px; }
+.claim-table td { padding: 14px 10px; white-space:normal; letter-spacing:normal; }
 @media (max-width:640px){ .claim-table { font-size:13px; } .claim-table td { padding:11px 6px; } }
 
 .claim-card { padding: 22px 20px; border-radius: 18px; }
@@ -345,7 +342,7 @@ body.locked #loginClose { display: none; }
 .claim-table td:nth-child(6) .fund-badge { display:inline-block; vertical-align:middle; }
 .claim-table input[type="checkbox"] { width:18px; height:18px; margin:0; vertical-align:middle; }
 
-.claim-table td { white-space:normal; letter-spacing:normal; }
+
 .claim-table td:nth-child(2) { word-break:break-word; line-height:1.5; }
 .claim-table td:nth-child(6) { white-space:nowrap; }
 .claim-table td:nth-child(6) > * { vertical-align:middle; }
@@ -364,7 +361,6 @@ body.locked #loginClose { display: none; }
 .fund-table th:nth-child(3), .fund-table td:nth-child(3) { width:150px; padding-left:16px; }
 @media (max-width:640px){ .fund-table td:nth-child(2), .fund-table th:nth-child(2) { min-width:200px; width:200px; } }
 
-.sheet { position:relative; }
 .sheet-close { position:absolute; top:14px; right:14px; width:34px; height:34px; border:0; border-radius:50%;
   background:rgba(255,255,255,.1); color:#c9ccd1; font-size:16px; line-height:1; cursor:pointer;
   display:flex; align-items:center; justify-content:center; }
@@ -375,7 +371,6 @@ body.locked #loginClose { display: none; }
   .nav-btn .nav-ico, .nav-btn svg { width:26px; height:26px; }
 }
 
-.bottom-nav { position:fixed; left:0; right:0; bottom:0; transform:translateZ(0); }
 html, body { min-height:100dvh; }
 
 @media (max-width:640px){
@@ -426,7 +421,7 @@ html, body { min-height:100dvh; }
 .board-cat { border:1px solid var(--border); background:var(--card); color:var(--muted);
   border-radius:999px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
 .board-cat.active { background:var(--green); border-color:var(--green); color:#fff; }
-.ann-card { cursor:pointer; border-left:4px solid var(--green); }
+
 .ann-card.cat-工地通知 { border-left-color:var(--orange); }
 .ann-card.cat-安全宣導 { border-left-color:var(--green-2); }
 .ann-card.cat-活動訊息 { border-left-color:#b07fe8; }

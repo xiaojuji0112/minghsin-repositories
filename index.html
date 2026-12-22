@@ -289,27 +289,67 @@
   </section>
   <section id="view-assets" class="view">
     <h2 class="page-title">資產管理</h2>
+    <button id="assetAddBtnTop" class="primary-btn" type="button">＋ 新增資產</button>
     <div id="assetCatList" class="overview-list"></div>
   </section>
   <section id="view-assetitems" class="view">
     <button id="assetBackBtn" class="mini-btn" type="button">‹ 回資產分類</button>
     <h2 class="page-title" id="assetCatTitle"></h2>
+    <input id="assetSearch" class="asset-search" type="search" placeholder="搜尋品項名稱或品牌">
+    <button id="assetAddBtn" class="primary-btn" type="button">＋ 新增資產</button>
     <div id="assetItemList" class="overview-list"></div>
-    <button id="assetAddBtn" class="primary-btn hidden" type="button">＋ 新增品項</button>
+  </section>
+  <section id="view-assetunits" class="view">
+    <button id="assetUnitsBackBtn" class="mini-btn" type="button">‹ 回品項列表</button>
+    <h2 class="page-title" id="assetItemTitle"></h2>
+    <div id="assetUnitList" class="overview-list"></div>
+  </section>
+  <section id="view-assetdetail" class="view">
+    <button id="assetDetailBackBtn" class="mini-btn" type="button">‹ 回設備列表</button>
+    <div id="assetDetailBody"></div>
   </section>
   <div id="assetSheet" class="sheet-backdrop hidden">
     <div class="sheet">
       <button id="assetClose" class="sheet-close" type="button">✕</button>
-      <h2 id="assetSheetTitle">新增品項</h2>
-      <label class="field">品項名稱<input id="assetName" type="text" maxlength="80"></label>
-      <label class="field">數量<input id="assetQty" type="number" min="0" step="1" value="1"></label>
-      <label class="field">狀態
-        <select id="assetStatus"><option>正常</option><option>故障</option><option>維修中</option><option>已報廢</option></select>
+      <h2 id="assetSheetTitle">新增資產</h2>
+      <label class="field">物品照片（可多張）
+        <input id="assetPhotos" type="file" accept="image/*" multiple>
       </label>
-      <label class="field">備註<input id="assetNote" type="text" maxlength="200"></label>
+      <div id="assetPhotoPreview" class="asset-photos"></div>
+      <label class="field">品項名稱<input id="assetName" type="text" maxlength="80"></label>
+      <label class="field">資產分類<select id="assetCategory"></select></label>
+      <label class="field">品牌<input id="assetBrand" type="text" maxlength="60"></label>
+      <label class="field">型號<input id="assetModel" type="text" maxlength="60"></label>
+      <label class="field">規格<input id="assetSpec" type="text" maxlength="120"></label>
+      <label class="field" id="assetQtyField">採購數量<input id="assetQty" type="number" min="1" max="200" step="1" value="1"></label>
+      <label class="field">單價<input id="assetPrice" type="number" min="0" step="1"></label>
+      <label class="field">採購日期<input id="assetPurchaseDate" type="date"></label>
+      <label class="field">所屬工地<input id="assetSite" type="text" maxlength="60"></label>
+      <label class="field">保管人<input id="assetKeeper" type="text" maxlength="40"></label>
+      <label class="field">備註<input id="assetNote" type="text" maxlength="300"></label>
       <button id="assetSaveBtn" class="primary-btn" type="button">儲存</button>
-      <button id="assetDeleteBtn" class="primary-btn danger hidden" type="button">刪除品項</button>
       <p id="assetSheetStatus" class="status"></p>
+    </div>
+  </div>
+  <div id="assetUnitSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <button id="assetUnitClose" class="sheet-close" type="button">✕</button>
+      <h2 id="assetUnitSheetTitle">修改設備</h2>
+      <label class="field">狀態
+        <select id="assetUnitStatus"><option>正常使用</option><option>故障損壞</option><option>維修中</option><option>已報廢</option></select>
+      </label>
+      <label class="field">故障／維修內容<input id="assetLogReason" type="text" maxlength="300" placeholder="例：電池無法充電／更換碳刷"></label>
+      <label class="field">故障照片<input id="assetLogPhoto" type="file" accept="image/*"></label>
+      <label class="field">日期<input id="assetLogDate" type="date"></label>
+      <label class="field">維修費用<input id="assetLogCost" type="number" min="0" step="1"></label>
+      <label class="field">單價<input id="assetUnitPrice" type="number" min="0" step="1"></label>
+      <label class="field">採購日期<input id="assetUnitPurchaseDate" type="date"></label>
+      <label class="field">所屬工地<input id="assetUnitSite" type="text" maxlength="60"></label>
+      <label class="field">保管人<input id="assetUnitKeeper" type="text" maxlength="40"></label>
+      <label class="field">備註<input id="assetUnitNote" type="text" maxlength="300"></label>
+      <button id="assetUnitSaveBtn" class="primary-btn" type="button">儲存</button>
+      <button id="assetUnitDeleteBtn" class="primary-btn danger" type="button">刪除這件設備</button>
+      <p id="assetUnitSheetStatus" class="status"></p>
     </div>
   </div>
 </main>
@@ -522,6 +562,6 @@
   </div>
 </div>
 
-<script src="app.js?v=95"></script>
+<script src="app.js?v=96"></script>
 </body>
 </html>

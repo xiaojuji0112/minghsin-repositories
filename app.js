@@ -1360,19 +1360,23 @@ $("sheetLogoutBtn").addEventListener("click", doLogout);
 if (!token()) { renderAdmin(); setLocked(true); }
 loadState().catch((e) => setStatus("homeStatus", "載入失敗：" + e.message, "error"));
 
-/* ---------- 資產管理 demo ---------- */
+/* ---------- 資產管理 ---------- */
 const ASSET_CATS = [
   ["🔌","電動工具"],["🔧","手工具"],["📐","測量儀器"],["🔋","電氣及供電設備"],
   ["🏗️","施工設備"],["🪜","梯具及高空設備"],["⛑️","安全防護用品"],["💻","辦公設備"],
   ["🪑","家具及生活設備"],["🛒","交通及搬運設備"],["🧯","消防及緊急設備"],
   ["🚧","圍籬及交通管制設備"],["📦","其他用品"]];
-let currentAssetCat = "";
-let editingAssetId = null;
+let currentAssetCat = "", currentAssetItemId = null, currentAssetUnitId = null;
+let editingAssetItemId = null, assetPhotoData = [];
+const assetItems = () => state.asset_items || [];
+const assetUnits = () => state.asset_units || [];
+const unitsOf = (itemId) => assetUnits().filter(u => u.item_id === itemId);
+const validUnitsOf = (itemId) => unitsOf(itemId).filter(u => u.status !== "已報廢");
+function assetPhotosOf(item) { try { return JSON.parse(item.photos || "[]"); } catch { return []; } }
 function renderAssets() {
-  const assets = state.assets || [];
   $("assetCatList").innerHTML = ASSET_CATS.map(([ico, cat]) => {
-    const total = assets.filter(a => a.category === cat && a.status !== "已報廢")
-      .reduce((sum, a) => sum + Number(a.qty || 0), 0);
+    const ids = assetItems().filter(i => i.category === cat).map(i => i.id);
+    const total = assetUnits().filter(u => ids.includes(u.item_id) && u.status !== "已報廢").length;
     return `<button type="button" class="overview-row" data-asset-cat="${cat}">
       <span class="overview-ico">${ico}</span>${cat}
       <span class="count-badge">${total}</span><span class="overview-arrow">›</span></button>`;
@@ -1385,49 +1389,176 @@ function renderAssets() {
 }
 function renderAssetItems() {
   $("assetCatTitle").textContent = currentAssetCat;
-  const items = (state.assets || []).filter(a => a.category === currentAssetCat);
-  $("assetItemList").innerHTML = items.length ? items.map(a => `
-    <div class="overview-row asset-item" data-asset-id="${a.id}">
-      <div><div>${esc(a.name)}</div>
-      ${a.status !== "正常" ? `<div class="d-note">${esc(a.status)}</div>` : ""}
-      ${a.note ? `<div class="d-note">${esc(a.note)}</div>` : ""}</div>
-      <span class="count-badge">x${a.qty}</span>
-    </div>`).join("")
-    : `<div class="overview-row">這個分類還沒有品項</div>`;
-  $("assetAddBtn").classList.toggle("hidden", !isAdmin());
-  if (isAdmin()) document.querySelectorAll("[data-asset-id]").forEach(el =>
-    el.addEventListener("click", () => openAssetSheet(Number(el.dataset.assetId))));
+  const q = ($("assetSearch").value || "").trim();
+  const items = assetItems().filter(i => i.category === currentAssetCat &&
+    (!q || i.name.includes(q) || (i.brand || "").includes(q)));
+  $("assetItemList").innerHTML = items.length ? items.map(i => {
+    const us = validUnitsOf(i.id);
+    const n = (st) => us.filter(u => u.status === st).length;
+    const photo = assetPhotosOf(i)[0];
+    return `<button type="button" class="overview-row asset-item-row" data-asset-item="${i.id}">
+      ${photo ? `<img class="asset-thumb" src="${photo}" alt="">` : `<span class="asset-thumb asset-thumb-empty">🧰</span>`}
+      <span class="asset-item-main"><span class="asset-item-name">${esc(i.name)}</span>
+      <span class="d-note">${esc(i.brand || "—")}${i.model ? " · " + esc(i.model) : ""}</span>
+      <span class="d-note">總 ${us.length} · 正常 ${n("正常使用")} · 故障 ${n("故障損壞")} · 維修中 ${n("維修中")}</span></span>
+      <span class="overview-arrow">›</span></button>`;
+  }).join("") : `<div class="overview-row">這個分類還沒有品項</div>`;
+  document.querySelectorAll("[data-asset-item]").forEach(el =>
+    el.addEventListener("click", () => {
+      currentAssetItemId = Number(el.dataset.assetItem);
+      currentSection = "assetunits"; showView(); renderAssetUnits();
+    }));
 }
-function openAssetSheet(id) {
-  editingAssetId = id;
-  const a = id ? (state.assets || []).find(x => x.id === id) : null;
-  $("assetSheetTitle").textContent = a ? "修改品項" : "新增品項";
-  $("assetName").value = a ? a.name : "";
-  $("assetQty").value = a ? a.qty : 1;
-  $("assetStatus").value = a ? a.status : "正常";
-  $("assetNote").value = a ? (a.note || "") : "";
-  $("assetDeleteBtn").classList.toggle("hidden", !a);
+function renderAssetUnits() {
+  const item = assetItems().find(i => i.id === currentAssetItemId);
+  if (!item) return;
+  $("assetItemTitle").textContent = item.name;
+  const us = unitsOf(item.id);
+  $("assetUnitList").innerHTML = us.length ? us.map(u => `
+    <button type="button" class="overview-row" data-asset-unit="${u.id}">
+      <span>${esc(u.code)}<span class="d-note asset-unit-sub">${esc(u.keeper || "")}${u.site ? " · " + esc(u.site) : ""}</span></span>
+      <span class="count-badge asset-status-${u.status}">${esc(u.status)}</span>
+      <span class="overview-arrow">›</span></button>`).join("")
+    : `<div class="overview-row">沒有設備</div>`;
+  document.querySelectorAll("[data-asset-unit]").forEach(el =>
+    el.addEventListener("click", () => {
+      currentAssetUnitId = Number(el.dataset.assetUnit);
+      currentSection = "assetdetail"; showView(); renderAssetDetail();
+    }));
+}
+function renderAssetDetail() {
+  const u = assetUnits().find(x => x.id === currentAssetUnitId);
+  if (!u) return;
+  const item = assetItems().find(i => i.id === u.item_id) || {};
+  const logs = (state.asset_logs || []).filter(l => l.unit_id === u.id);
+  const photos = assetPhotosOf(item);
+  $("assetDetailBody").innerHTML = `
+    <div class="panel">
+      <h2>${esc(item.name || "")}</h2>
+      ${photos.length ? `<div class="asset-photos">${photos.map(p => `<img src="${p}" alt="">`).join("")}</div>` : ""}
+      <div class="detail-list">
+        <div class="detail-row"><span>資產編號</span><b>${esc(u.code)}</b></div>
+        <div class="detail-row"><span>品牌／型號</span><b>${esc(item.brand || "—")}${item.model ? " · " + esc(item.model) : ""}</b></div>
+        <div class="detail-row"><span>規格</span><b>${esc(item.spec || "—")}</b></div>
+        <div class="detail-row"><span>採購日期</span><b>${esc(u.purchase_date || "—")}</b></div>
+        <div class="detail-row"><span>採購金額</span><b>$${Number(u.price || 0).toLocaleString()}</b></div>
+        <div class="detail-row"><span>目前狀態</span><b>${esc(u.status)}</b></div>
+        <div class="detail-row"><span>所屬工地</span><b>${esc(u.site || "—")}</b></div>
+        <div class="detail-row"><span>保管人</span><b>${esc(u.keeper || "—")}</b></div>
+        <div class="detail-row"><span>備註</span><b>${esc(u.note || item.note || "—")}</b></div>
+      </div>
+      <button id="assetEditUnitBtn" class="primary-btn" type="button">編輯／修改狀態</button>
+      <button id="assetEditItemBtn" class="primary-btn" type="button">編輯品項資料</button>
+      <button id="assetDeleteItemBtn" class="primary-btn danger" type="button">刪除整個品項</button>
+    </div>
+    <div class="panel"><h2>故障及維修歷史</h2>
+      ${logs.length ? logs.map(l => `<div class="detail-row"><div>
+        <b>${esc(l.type)}</b> ${esc(l.date || "")}
+        <div class="d-note">${esc(l.reason || "")}${l.cost ? ` · 費用 $${Number(l.cost).toLocaleString()}` : ""} · ${esc(l.author || "")}</div>
+        ${l.photo ? `<img class="asset-log-photo" src="${l.photo}" alt="">` : ""}
+      </div></div>`).join("") : `<p class="d-note">尚無紀錄</p>`}
+    </div>`;
+  $("assetEditUnitBtn").addEventListener("click", () => openAssetUnitSheet(u));
+  $("assetEditItemBtn").addEventListener("click", () => openAssetSheet(item));
+  $("assetDeleteItemBtn").addEventListener("click", async () => {
+    if (!confirm(`確定刪除「${item.name}」整個品項與底下所有設備？`)) return;
+    await api(`/api/asset-items/${item.id}`, { method: "DELETE" });
+    await loadState(); currentSection = "assetitems"; showView(); renderAssets(); renderAssetItems();
+  });
+}
+async function compressPhoto(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.75);
+}
+function openAssetSheet(item) {
+  editingAssetItemId = item ? item.id : null;
+  assetPhotoData = item ? assetPhotosOf(item) : [];
+  $("assetSheetTitle").textContent = item ? "編輯品項" : "新增資產";
+  $("assetCategory").innerHTML = ASSET_CATS.map(([, c]) => `<option>${c}</option>`).join("");
+  $("assetCategory").value = item ? item.category : (currentAssetCat || ASSET_CATS[0][1]);
+  $("assetName").value = item ? item.name : "";
+  $("assetBrand").value = item ? (item.brand || "") : "";
+  $("assetModel").value = item ? (item.model || "") : "";
+  $("assetSpec").value = item ? (item.spec || "") : "";
+  $("assetQtyField").classList.toggle("hidden", !!item);
+  $("assetQty").value = 1;
+  $("assetPrice").value = ""; $("assetPurchaseDate").value = "";
+  $("assetSite").value = ""; $("assetKeeper").value = "";
+  $("assetNote").value = item ? (item.note || "") : "";
+  $("assetPhotos").value = "";
+  renderAssetPhotoPreview();
   $("assetSheet").classList.remove("hidden");
 }
-$("assetBackBtn").addEventListener("click", () => { currentSection = "assets"; showView(); renderAssets(); });
+function renderAssetPhotoPreview() {
+  $("assetPhotoPreview").innerHTML = assetPhotoData.map(p => `<img src="${p}" alt="">`).join("");
+}
+$("assetPhotos").addEventListener("change", async (e) => {
+  for (const f of [...e.target.files].slice(0, 6)) assetPhotoData.push(await compressPhoto(f));
+  assetPhotoData = assetPhotoData.slice(0, 6);
+  renderAssetPhotoPreview();
+});
+$("assetAddBtnTop").addEventListener("click", () => openAssetSheet(null));
 $("assetAddBtn").addEventListener("click", () => openAssetSheet(null));
 $("assetClose").addEventListener("click", () => $("assetSheet").classList.add("hidden"));
+$("assetBackBtn").addEventListener("click", () => { currentSection = "assets"; showView(); renderAssets(); });
+$("assetUnitsBackBtn").addEventListener("click", () => { currentSection = "assetitems"; showView(); renderAssetItems(); });
+$("assetDetailBackBtn").addEventListener("click", () => { currentSection = "assetunits"; showView(); renderAssetUnits(); });
+$("assetSearch").addEventListener("input", renderAssetItems);
 $("assetSaveBtn").addEventListener("click", async () => {
-  const payload = { category: currentAssetCat, name: $("assetName").value.trim(),
-    qty: Number($("assetQty").value) || 0, status: $("assetStatus").value, note: $("assetNote").value.trim() };
+  const payload = { category: $("assetCategory").value, name: $("assetName").value.trim(),
+    brand: $("assetBrand").value.trim(), model: $("assetModel").value.trim(),
+    spec: $("assetSpec").value.trim(), photos: assetPhotoData, note: $("assetNote").value.trim() };
   if (!payload.name) return setStatus("assetSheetStatus", "請填品項名稱", "error");
   try {
-    await api(editingAssetId ? `/api/assets/${editingAssetId}` : "/api/assets",
-      { method: editingAssetId ? "PUT" : "POST", body: JSON.stringify(payload) });
+    if (editingAssetItemId) {
+      await api(`/api/asset-items/${editingAssetItemId}`, { method: "PUT", body: JSON.stringify(payload) });
+    } else {
+      Object.assign(payload, { qty: Number($("assetQty").value) || 1,
+        price: Number($("assetPrice").value) || 0, purchase_date: $("assetPurchaseDate").value,
+        site: $("assetSite").value.trim(), keeper: $("assetKeeper").value.trim() });
+      await api("/api/asset-items", { method: "POST", body: JSON.stringify(payload) });
+    }
     $("assetSheet").classList.add("hidden");
-    await loadState(); renderAssets(); renderAssetItems();
+    await loadState(); renderAssets();
+    if (currentSection === "assetitems") renderAssetItems();
+    if (currentSection === "assetdetail") renderAssetDetail();
   } catch (e) { setStatus("assetSheetStatus", e.message, "error"); }
 });
-$("assetDeleteBtn").addEventListener("click", async () => {
-  if (!editingAssetId || !confirm("確定刪除這個品項？")) return;
+function openAssetUnitSheet(u) {
+  $("assetUnitSheetTitle").textContent = u.code;
+  $("assetUnitStatus").value = u.status;
+  $("assetLogReason").value = ""; $("assetLogPhoto").value = "";
+  $("assetLogDate").value = isoDate(new Date()); $("assetLogCost").value = "";
+  $("assetUnitPrice").value = u.price || "";
+  $("assetUnitPurchaseDate").value = u.purchase_date || "";
+  $("assetUnitSite").value = u.site || "";
+  $("assetUnitKeeper").value = u.keeper || "";
+  $("assetUnitNote").value = u.note || "";
+  $("assetUnitSheet").classList.remove("hidden");
+}
+$("assetUnitClose").addEventListener("click", () => $("assetUnitSheet").classList.add("hidden"));
+$("assetUnitSaveBtn").addEventListener("click", async () => {
   try {
-    await api(`/api/assets/${editingAssetId}`, { method: "DELETE" });
-    $("assetSheet").classList.add("hidden");
-    await loadState(); renderAssets(); renderAssetItems();
-  } catch (e) { setStatus("assetSheetStatus", e.message, "error"); }
+    const photoFile = $("assetLogPhoto").files[0];
+    await api(`/api/asset-units/${currentAssetUnitId}`, { method: "PUT", body: JSON.stringify({
+      status: $("assetUnitStatus").value, log_reason: $("assetLogReason").value.trim(),
+      log_photo: photoFile ? await compressPhoto(photoFile) : "",
+      log_date: $("assetLogDate").value, log_cost: Number($("assetLogCost").value) || 0,
+      price: Number($("assetUnitPrice").value) || 0,
+      purchase_date: $("assetUnitPurchaseDate").value,
+      site: $("assetUnitSite").value.trim(), keeper: $("assetUnitKeeper").value.trim(),
+      note: $("assetUnitNote").value.trim() }) });
+    $("assetUnitSheet").classList.add("hidden");
+    await loadState(); renderAssets(); renderAssetDetail();
+  } catch (e) { setStatus("assetUnitSheetStatus", e.message, "error"); }
+});
+$("assetUnitDeleteBtn").addEventListener("click", async () => {
+  if (!confirm("確定刪除這件設備？")) return;
+  await api(`/api/asset-units/${currentAssetUnitId}`, { method: "DELETE" });
+  $("assetUnitSheet").classList.add("hidden");
+  await loadState(); currentSection = "assetunits"; showView(); renderAssets(); renderAssetUnits();
 });

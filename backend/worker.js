@@ -131,11 +131,15 @@ async function state(db, me = null) {
     "SELECT todo_id, username, status FROM todo_assignees ORDER BY todo_id, username").all()).results : [];
   const fundClaims = me && me.role === "admin" ? (await db.prepare(
     "SELECT id, date, person, detail, amount, proof, status, author, voucher FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
-  const assets = me ? (await db.prepare(
-    "SELECT id, category, name, qty, status, note FROM assets ORDER BY category, id").all()).results : [];
+  const assetItems = me ? (await db.prepare(
+    "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
+  const assetUnits = me ? (await db.prepare(
+    "SELECT id, item_id, code, price, purchase_date, site, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
+  const assetLogs = me ? (await db.prepare(
+    "SELECT id, unit_id, type, reason, photo, cost, date, author, created_at FROM asset_logs ORDER BY id DESC LIMIT 500").all()).results : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
   const lastMonthClaim = me && me.role === "admin" ? Number(await getSetting(db, "last_month_claim") || 0) : 0;
-  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, assets, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, me };
+  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, asset_items: assetItems, asset_units: assetUnits, asset_logs: assetLogs, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, me };
 }
 
 export default {
@@ -690,38 +694,94 @@ export default {
         return json({ ok: true });
       }
 
-      // Assets （資產管理）: admin edits; any logged-in user reads via /api/state.
-      if (path === "/api/assets" && req.method === "POST") {
-        if (!isAdminUser) return err("只有管理員可以新增資產", 403);
+      // Assets （資產管理）: logged-in users manage; reads via /api/state.
+      const ASSET_STATUS = ["正常使用","故障損壞","維修中","已報廢"];
+      const validPhotos = (v) => {
+        if (!Array.isArray(v)) return "[]";
+        const arr = v.filter(x => typeof x === "string" && x.startsWith("data:image/") && x.length <= 400000).slice(0, 6);
+        return JSON.stringify(arr);
+      };
+      if (path === "/api/asset-items" && req.method === "POST") {
         const body = await req.json().catch(() => ({}));
         const category = cleanText(body.category, 40), name = cleanText(body.name, 80);
-        const qty = Math.max(0, Math.round(Number(body.qty) || 0));
-        const status = ["正常","故障","維修中","已報廢"].includes(body.status) ? body.status : "正常";
+        const qty = Math.min(200, Math.max(1, Math.round(Number(body.qty) || 1)));
         if (!category || !name) return err("請填分類與品項名稱");
-        const r = await db.prepare("INSERT INTO assets(category,name,qty,status,note) VALUES(?,?,?,?,?)")
-          .bind(category, name, qty, status, cleanText(body.note, 200)).run();
-        await audit(db, me.username, "新增資產", category, `${name} x${qty} ${status}`);
-        return json({ ok: true, id: r.meta.last_row_id });
+        const dup = await db.prepare("SELECT id FROM asset_items WHERE category=? AND name=? AND brand=? AND model=?")
+          .bind(category, name, cleanText(body.brand, 60), cleanText(body.model, 60)).first();
+        let itemId;
+        if (dup && !body.force_new) {
+          itemId = dup.id;
+        } else {
+          const r = await db.prepare("INSERT INTO asset_items(category,name,brand,model,spec,photos,note,author) VALUES(?,?,?,?,?,?,?,?)")
+            .bind(category, name, cleanText(body.brand, 60), cleanText(body.model, 60), cleanText(body.spec, 120),
+              validPhotos(body.photos), cleanText(body.note, 300), me.username).run();
+          itemId = r.meta.last_row_id;
+        }
+        const year = new Date(Date.now() + 8 * 3600e3).getUTCFullYear();
+        const last = await db.prepare("SELECT code FROM asset_units WHERE code LIKE ? ORDER BY id DESC LIMIT 1")
+          .bind(`AST-${year}-%`).first();
+        let seq = last ? Number(last.code.slice(-4)) : 0;
+        const codes = [];
+        for (let i = 0; i < qty; i++) {
+          seq++;
+          const code = `AST-${year}-${String(seq).padStart(4, "0")}`;
+          codes.push(code);
+          await db.prepare("INSERT INTO asset_units(item_id,code,price,purchase_date,site,keeper,status,note) VALUES(?,?,?,?,?,?,?,?)")
+            .bind(itemId, code, Math.max(0, Math.round(Number(body.price) || 0)),
+              validDate(body.purchase_date) ? body.purchase_date : "", cleanText(body.site, 60),
+              cleanText(body.keeper, 40), "正常使用", cleanText(body.note, 300)).run();
+        }
+        await audit(db, me.username, "新增資產", category, `${name} x${qty} ${codes[0]}~${codes[codes.length-1]}`);
+        return json({ ok: true, item_id: itemId, codes });
       }
-      const assetMatch = path.match(/^\/api\/assets\/(\d+)$/);
-      if (assetMatch && (req.method === "PUT" || req.method === "DELETE")) {
-        if (!isAdminUser) return err("只有管理員可以修改資產", 403);
-        const old = await db.prepare("SELECT category, name FROM assets WHERE id=?")
-          .bind(Number(assetMatch[1])).first();
-        if (!old) return err("找不到這筆資產", 404);
+      const assetItemMatch = path.match(/^\/api\/asset-items\/(\d+)$/);
+      if (assetItemMatch && (req.method === "PUT" || req.method === "DELETE")) {
+        const old = await db.prepare("SELECT category, name FROM asset_items WHERE id=?")
+          .bind(Number(assetItemMatch[1])).first();
+        if (!old) return err("找不到這個品項", 404);
         if (req.method === "DELETE") {
-          await db.prepare("DELETE FROM assets WHERE id=?").bind(Number(assetMatch[1])).run();
-          await audit(db, me.username, "刪除資產", old.category, old.name);
+          await db.prepare("DELETE FROM asset_logs WHERE unit_id IN (SELECT id FROM asset_units WHERE item_id=?)")
+            .bind(Number(assetItemMatch[1])).run();
+          await db.prepare("DELETE FROM asset_units WHERE item_id=?").bind(Number(assetItemMatch[1])).run();
+          await db.prepare("DELETE FROM asset_items WHERE id=?").bind(Number(assetItemMatch[1])).run();
+          await audit(db, me.username, "刪除資產品項", old.category, old.name);
           return json({ ok: true });
         }
         const body = await req.json().catch(() => ({}));
         const name = cleanText(body.name, 80);
-        const qty = Math.max(0, Math.round(Number(body.qty) || 0));
-        const status = ["正常","故障","維修中","已報廢"].includes(body.status) ? body.status : "正常";
         if (!name) return err("請填品項名稱");
-        await db.prepare("UPDATE assets SET name=?, qty=?, status=?, note=? WHERE id=?")
-          .bind(name, qty, status, cleanText(body.note, 200), Number(assetMatch[1])).run();
-        await audit(db, me.username, "修改資產", old.category, `${name} x${qty} ${status}`);
+        await db.prepare("UPDATE asset_items SET category=?, name=?, brand=?, model=?, spec=?, photos=?, note=? WHERE id=?")
+          .bind(cleanText(body.category, 40) || old.category, name, cleanText(body.brand, 60),
+            cleanText(body.model, 60), cleanText(body.spec, 120), validPhotos(body.photos),
+            cleanText(body.note, 300), Number(assetItemMatch[1])).run();
+        await audit(db, me.username, "修改資產品項", old.category, name);
+        return json({ ok: true });
+      }
+      const assetUnitMatch = path.match(/^\/api\/asset-units\/(\d+)$/);
+      if (assetUnitMatch && (req.method === "PUT" || req.method === "DELETE")) {
+        const old = await db.prepare("SELECT code, status FROM asset_units WHERE id=?")
+          .bind(Number(assetUnitMatch[1])).first();
+        if (!old) return err("找不到這件設備", 404);
+        if (req.method === "DELETE") {
+          await db.prepare("DELETE FROM asset_logs WHERE unit_id=?").bind(Number(assetUnitMatch[1])).run();
+          await db.prepare("DELETE FROM asset_units WHERE id=?").bind(Number(assetUnitMatch[1])).run();
+          await audit(db, me.username, "刪除設備", old.code, "");
+          return json({ ok: true });
+        }
+        const body = await req.json().catch(() => ({}));
+        const status = ASSET_STATUS.includes(body.status) ? body.status : old.status;
+        await db.prepare("UPDATE asset_units SET price=?, purchase_date=?, site=?, keeper=?, status=?, note=? WHERE id=?")
+          .bind(Math.max(0, Math.round(Number(body.price) || 0)),
+            validDate(body.purchase_date) ? body.purchase_date : "", cleanText(body.site, 60),
+            cleanText(body.keeper, 40), status, cleanText(body.note, 300), Number(assetUnitMatch[1])).run();
+        if (status !== old.status || cleanText(body.log_reason, 300)) {
+          const photo = typeof body.log_photo === "string" && body.log_photo.startsWith("data:image/") && body.log_photo.length <= 400000 ? body.log_photo : "";
+          await db.prepare("INSERT INTO asset_logs(unit_id,type,reason,photo,cost,date,author) VALUES(?,?,?,?,?,?,?)")
+            .bind(Number(assetUnitMatch[1]), status, cleanText(body.log_reason, 300), photo,
+              Math.max(0, Math.round(Number(body.log_cost) || 0)),
+              validDate(body.log_date) ? body.log_date : "", me.username).run();
+        }
+        await audit(db, me.username, "修改設備狀態", old.code, `${old.status} -> ${status}`);
         return json({ ok: true });
       }
 

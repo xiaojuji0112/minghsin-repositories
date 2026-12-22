@@ -1503,7 +1503,9 @@ $("assetBackBtn").addEventListener("click", () => { currentSection = "assets"; s
 $("assetUnitsBackBtn").addEventListener("click", () => { currentSection = "assetitems"; showView(); renderAssetItems(); });
 $("assetDetailBackBtn").addEventListener("click", () => { currentSection = "assetunits"; showView(); renderAssetUnits(); });
 $("assetSearch").addEventListener("input", renderAssetItems);
+let assetSaving = false;
 $("assetSaveBtn").addEventListener("click", async () => {
+  if (assetSaving) return; assetSaving = true; $("assetSaveBtn").disabled = true;
   const payload = { category: $("assetCategory").value, name: $("assetName").value.trim(),
     brand: $("assetBrand").value.trim(), model: $("assetModel").value.trim(),
     spec: $("assetSpec").value.trim(), photos: assetPhotoData, note: $("assetNote").value.trim() };
@@ -1520,6 +1522,7 @@ $("assetSaveBtn").addEventListener("click", async () => {
     if (currentSection === "assetitems") renderAssetItems();
     if (currentSection === "assetdetail") renderAssetDetail();
   } catch (e) { setStatus("assetSheetStatus", e.message, "error"); }
+  assetSaving = false; $("assetSaveBtn").disabled = false;
 });
 function openAssetUnitSheet(u) {
   $("assetUnitSheetTitle").textContent = u.code;
@@ -1531,7 +1534,9 @@ function openAssetUnitSheet(u) {
   $("assetUnitSheet").classList.remove("hidden");
 }
 $("assetUnitClose").addEventListener("click", () => $("assetUnitSheet").classList.add("hidden"));
+let assetUnitSaving = false;
 $("assetUnitSaveBtn").addEventListener("click", async () => {
+  if (assetUnitSaving) return; assetUnitSaving = true; $("assetUnitSaveBtn").disabled = true;
   try {
     const photoFile = $("assetLogPhoto").files[0];
     await api(`/api/asset-units/${currentAssetUnitId}`, { method: "PUT", body: JSON.stringify({
@@ -1543,6 +1548,7 @@ $("assetUnitSaveBtn").addEventListener("click", async () => {
     $("assetUnitSheet").classList.add("hidden");
     await loadState(); renderAssets(); renderAssetDetail();
   } catch (e) { setStatus("assetUnitSheetStatus", e.message, "error"); }
+  assetUnitSaving = false; $("assetUnitSaveBtn").disabled = false;
 });
 $("assetUnitDeleteBtn").addEventListener("click", async () => {
   if (!confirm("確定刪除這件設備？")) return;

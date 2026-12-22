@@ -369,6 +369,9 @@ body.locked #loginClose { display: none; }
 .sheet-close:active { background:rgba(0,0,0,.14); }
 
 @media (max-width:640px){
-  .bottom-nav .nav-btn { font-size:13px; padding:8px 1px calc(5px + env(safe-area-inset-bottom)); }
+  .bottom-nav .nav-btn { font-size:13px; padding:10px 1px 8px; }
   .nav-btn .nav-ico, .nav-btn svg { width:26px; height:26px; }
 }
+
+.bottom-nav { position:fixed; left:0; right:0; bottom:0; transform:translateZ(0); }
+html, body { min-height:100dvh; }

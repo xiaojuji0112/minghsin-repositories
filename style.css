@@ -487,7 +487,7 @@ html, body { min-height:100dvh; }
 .asset-stat.total strong { color:#f2c94c; }
 .asset-cat-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .asset-cat-desc { color:var(--muted); font-size:13px; font-weight:400; }
-#assetCatList .count-badge { background:#1d3a5f; color:#fff; }
+#assetCatList .count-badge { background:#1d3a5f; color:#fff; white-space:nowrap; flex:none; }
 
 #calSheet .field-row { flex-direction:column; align-items:stretch; }
 #calSheet .field { width:100%; }

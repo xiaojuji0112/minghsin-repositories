@@ -81,10 +81,10 @@ th:nth-child(2), td.balance-cell {
   width: 84px; min-width: 84px; max-width: 84px;
 }
 th:nth-child(2) { background: #2e3238; z-index: 3; }
-td.balance-cell { font-weight: 800; background: #33291d; }
-tr.total-row td { background: #3d3520; font-weight: 800; }
-tr.total-row td:first-child { background: #3d3520; }
-tr.total-row td.balance-cell { background: #3d3520; }
+td.balance-cell { font-weight: 800; background: #22303c; }
+tr.total-row td { background: #1d3a5f; font-weight: 800; }
+tr.total-row td:first-child { background: #1d3a5f; }
+tr.total-row td.balance-cell { background: #1d3a5f; }
 tr.stat-row td { background: #2b2e33; }
 tr.stat-row td:first-child { background: #2b2e33; font-weight: 700; text-align: left; }
 td.pos { color: var(--red); font-weight: 700; }

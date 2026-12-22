@@ -203,16 +203,16 @@ body.locked #loginClose { display: none; }
 .contact-table th:nth-child(2) { position: static; width: auto; min-width: 0; max-width: none; }
 .contact-table .c-name { font-weight: 800; }
 .contact-table .phone { color: var(--green); font-weight: 700; text-decoration: none; }
-.contact-table .c-note { color: var(--muted); white-space: normal; }
+.contact-table .c-note { color: var(--muted); }
 .contact-table .c-empty { text-align: center; color: var(--muted); padding: 24px 0; }
 .contact-table .row-actions { margin-top: 0; justify-content: flex-start; }
 
 .low-alert { background: #33291d; border: 1px solid #5a4a2a; color: #f2c94c; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
 #exportBtn { margin-bottom: 8px; }
 #sheetLogoutBtn { margin-top: 12px; width: 100%; }
-.contacts-wrap { overflow-x: visible; }
-.contact-table { width: 100%; table-layout: fixed; font-size: 14px; }
-.contact-table th, .contact-table td { white-space: normal; word-break: break-word; padding: 8px 6px; }
+.contacts-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.contact-table { width:max-content; min-width:100%; font-size: 14px; }
+.contact-table th, .contact-table td { white-space:nowrap; padding: 8px 10px; }
 @media (max-width: 640px) {
   .contact-table { font-size: 12.5px; }
   .contact-table th, .contact-table td { padding: 7px 4px; }

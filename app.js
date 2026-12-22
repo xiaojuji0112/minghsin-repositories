@@ -998,8 +998,6 @@ function renderCalendar() {
     el.addEventListener("click", () => {
       calSelected = el.dataset.calDate;
       renderCalendar();
-      resetCalForm(); $("calDate").value = calSelected;
-      $("calSheet").classList.remove("hidden");
     }));
   if (!$("calDate").value) $("calDate").value = calSelected;
   const dayEvents = byDate.get(calSelected) || [];

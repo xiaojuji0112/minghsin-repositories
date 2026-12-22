@@ -130,7 +130,7 @@ td.editable:active { background: #3a2c1c; }
 }
 .sheet {
   background: var(--bg); width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto;
-  border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); overflow-x:hidden;
 }
 .sheet-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
 .sheet-head h2 { font-size: 22px; }
@@ -488,3 +488,8 @@ html, body { min-height:100dvh; }
 .asset-cat-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .asset-cat-desc { color:var(--muted); font-size:13px; font-weight:400; }
 #assetCatList .count-badge { background:#1d3a5f; color:#fff; }
+
+#calSheet .field-row { flex-direction:column; align-items:stretch; }
+#calSheet .field { width:100%; }
+#calSheet .field input, #calSheet .field select { text-align:center; height:52px; }
+#calTime { text-align:center; }

@@ -989,7 +989,7 @@ function renderCalendar() {
     const evs = byDate.get(iso) || [];
     html += `<div class="cal-cell ${d.getMonth() !== m ? "other" : ""} ${iso === today ? "today" : ""} ${iso === calSelected ? "selected" : ""}" data-cal-date="${iso}">
       <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}${evs.length ? `<span class="cal-dot"></span>` : ""}${holiday ? ` <span class="cal-holiday">${holiday}</span>` : ""}</div>
-      ${evs.map((e) => `<div class="cal-event" style="font-size:${Math.max(window.innerWidth>=1000?14:11,Math.round((e.title.length<=4?12:e.title.length<=6?11:e.title.length<=8?10:e.title.length<=11?9:e.title.length<=15?8:7)*(window.innerWidth>=1000?(evs.length>1?1.3:1.7):1)))}px">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</div>`).join("")}
+      ${evs.slice(0,2).map((e) => `<div class="cal-event">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</div>`).join("")}
     </div>`;
   }
   $("calGrid").innerHTML = html;
@@ -997,6 +997,8 @@ function renderCalendar() {
     el.addEventListener("click", () => {
       calSelected = el.dataset.calDate;
       renderCalendar();
+      resetCalForm(); $("calDate").value = calSelected;
+      $("calSheet").classList.remove("hidden");
     }));
   if (!$("calDate").value) $("calDate").value = calSelected;
   const dayEvents = byDate.get(calSelected) || [];

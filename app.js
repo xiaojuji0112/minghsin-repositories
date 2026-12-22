@@ -1006,6 +1006,7 @@ function renderCalendar() {
     `<div class="cal-day-head"><div><span style="font-size:19px;font-weight:800">${calSelected === today ? "本日行程" : "當日行程"}</span>` +
     `<span class="cal-date-label">${selDate.getMonth() + 1}月${selDate.getDate()}日 星期${weekNames[selDate.getDay()]}</span></div>` +
     `<span class="cal-count">共 ${dayEvents.length} 項</span></div>` +
+    `<div class="cal-day-scroll">` +
     (dayEvents.length ? dayEvents.map((e) => `
       <div class="cal-item">
         <span class="cal-time">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) : "全天"}</span>
@@ -1015,7 +1016,7 @@ function renderCalendar() {
           <button type="button" data-event-edit="${e.id}">修改</button>
           <button type="button" class="del" data-event-del="${e.id}">刪除</button>
         </div></div>`).join("")
-      : `<div class="empty">這天還沒有行程</div>`) +
+      : `<div class="empty">這天還沒有行程</div>`) + `</div>` +
     `<button id="calAddBtn" class="primary-btn" type="button">＋ 新增行程</button>`;
   $("calAddBtn").addEventListener("click", () => {
     resetCalForm(); $("calDate").value = calSelected;

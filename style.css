@@ -470,3 +470,5 @@ html, body { min-height:100dvh; }
 .cal-item-main { flex:1; min-width:0; }
 .cal-item-title { font-weight:800; font-size:16px; }
 .cal-item-author { color:var(--muted); font-size:13px; }
+
+.cal-day-scroll { max-height:288px; overflow-y:auto; -webkit-overflow-scrolling:touch; }

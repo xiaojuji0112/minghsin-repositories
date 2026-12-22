@@ -637,7 +637,7 @@ function openAnnDetail(id) {
   const comments = (state.ann_comments || []).filter((c) => c.ann_id === a.id);
   $("annDetailBody").innerHTML = `
     <div class="ann-top"><span class="ann-tag">${esc(cat)}</span></div>
-    <div class="ann-date" style="text-align:right;margin:-28px 0 8px">${esc(annDate(a))}</div>
+    <div class="ann-date" style="text-align:right;margin:14px 0 8px">${esc(annDate(a))}</div>
     <h2 style="margin-bottom:10px">${esc(a.title)}</h2>
     ${a.body ? `<div class="ann-body">${esc(a.body)}</div>` : ""}
     <div class="ann-foot">

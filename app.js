@@ -76,11 +76,6 @@ function renderHome() {
   $("totalBalance").textContent = "$" + fmt(total);
   $("peopleCount").textContent = people.length + " 人";
   $("negativeCount").textContent = people.filter((p) => p.balance < 0).length + " 人";
-  const low = people.filter((p) => p.balance < 200).sort((a, b) => a.balance - b.balance);
-  $("lowBalanceAlert").classList.toggle("hidden", !low.length);
-  $("lowBalanceAlert").textContent = low.length
-    ? "餘額不足提醒（低於 $200）：" + low.map((p) => `${p.name} $${fmt(p.balance)}`).join("、") + "，請記得補錢"
-    : "";
 
   const q = $("searchInput").value.trim();
   let list = people.filter((p) => !q || p.name.includes(q));
@@ -88,12 +83,12 @@ function renderHome() {
   $("sortBtn").textContent = sortByBalance ? "餘額低→高" : "原順序";
 
   $("peopleList").innerHTML = list.length ? list.map((p) => `
-    <button type="button" class="person-card ${p.balance < 0 ? "negative" : p.balance > 1000 ? "rich" : p.balance < 200 ? "low" : ""}"
+    <button type="button" class="person-card ${p.balance < 0 ? "negative" : p.balance > 1000 ? "rich" : ""}"
       data-person="${p.id}">
       <div class="card-main">
         <div class="name">${esc(p.name)}</div>
         <div class="balance">$${fmt(p.balance)}</div>
-        <div class="meta">${p.balance < 0 ? "需要補錢" : p.balance < 200 ? "餘額偏低" : "餘額充足"}</div>
+        <div class="meta">${p.balance < 0 ? "欠錢還錢" : ""}</div>
       </div>
       ${p.balance < 0 ? avatarHtml(p, 70) : ""}
     </button>`).join("")

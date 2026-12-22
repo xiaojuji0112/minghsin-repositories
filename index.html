@@ -331,6 +331,12 @@
     <div class="sheet">
       <button id="assetUnitClose" class="sheet-close" type="button">✕</button>
       <h2 id="assetUnitSheetTitle">修改設備</h2>
+      <label class="field">物品照片（可多張）<input id="assetUnitPhotos" type="file" accept="image/*" multiple></label>
+      <div id="assetUnitPhotoPreview" class="asset-photos"></div>
+      <label class="field">品項名稱<input id="assetUnitName" type="text" maxlength="80"></label>
+      <label class="field">品牌<input id="assetUnitBrand" type="text" maxlength="60"></label>
+      <label class="field">型號<input id="assetUnitModel" type="text" maxlength="60"></label>
+      <label class="field">規格<input id="assetUnitSpec" type="text" maxlength="120"></label>
       <label class="field">狀態
         <select id="assetUnitStatus"><option>正常使用</option><option>故障損壞</option><option>維修中</option><option>已報廢</option></select>
       </label>
@@ -554,6 +560,6 @@
   </div>
 </div>
 
-<script src="app.js?v=106"></script>
+<script src="app.js?v=107"></script>
 </body>
 </html>

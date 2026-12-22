@@ -134,7 +134,7 @@ async function state(db, me = null) {
   const assetItems = me ? (await db.prepare(
     "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
   const assetUnits = me ? (await db.prepare(
-    "SELECT id, item_id, code, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
+    "SELECT id, item_id, code, name, brand, model, spec, photos, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
   const assetLogs = me ? (await db.prepare(
     "SELECT id, unit_id, type, reason, photo, cost, date, author, created_at FROM asset_logs ORDER BY id DESC LIMIT 500").all()).results : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
@@ -725,8 +725,10 @@ export default {
           seq++;
           const code = `AST-${year}-${String(seq).padStart(4, "0")}`;
           codes.push(code);
-          await db.prepare("INSERT INTO asset_units(item_id,code,keeper,status,note) VALUES(?,?,?,?,?)")
-            .bind(itemId, code, cleanText(body.keeper, 40), "正常使用", cleanText(body.note, 300)).run();
+          await db.prepare("INSERT INTO asset_units(item_id,code,name,brand,model,spec,photos,keeper,status,note) VALUES(?,?,?,?,?,?,?,?,?,?)")
+            .bind(itemId, code, name, cleanText(body.brand, 60), cleanText(body.model, 60),
+              cleanText(body.spec, 120), validPhotos(body.photos), cleanText(body.keeper, 40),
+              "正常使用", cleanText(body.note, 300)).run();
         }
         await audit(db, me.username, "新增資產", category, `${name} x${qty} ${codes[0]}~${codes[codes.length-1]}`);
         return json({ ok: true, item_id: itemId, codes });
@@ -766,8 +768,10 @@ export default {
         }
         const body = await req.json().catch(() => ({}));
         const status = ASSET_STATUS.includes(body.status) ? body.status : old.status;
-        await db.prepare("UPDATE asset_units SET keeper=?, status=?, note=? WHERE id=?")
-          .bind(cleanText(body.keeper, 40), status, cleanText(body.note, 300), Number(assetUnitMatch[1])).run();
+        await db.prepare("UPDATE asset_units SET name=?, brand=?, model=?, spec=?, photos=?, keeper=?, status=?, note=? WHERE id=?")
+          .bind(cleanText(body.name, 80), cleanText(body.brand, 60), cleanText(body.model, 60),
+            cleanText(body.spec, 120), validPhotos(body.photos), cleanText(body.keeper, 40),
+            status, cleanText(body.note, 300), Number(assetUnitMatch[1])).run();
         if (status !== old.status || cleanText(body.log_reason, 300)) {
           const photo = typeof body.log_photo === "string" && body.log_photo.startsWith("data:image/") && body.log_photo.length <= 400000 ? body.log_photo : "";
           await db.prepare("INSERT INTO asset_logs(unit_id,type,reason,photo,cost,date,author) VALUES(?,?,?,?,?,?,?)")

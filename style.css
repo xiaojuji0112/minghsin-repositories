@@ -215,6 +215,7 @@ body.locked #loginClose { display: none; }
 .contact-table th, .contact-table td { padding: 8px 10px; }
 .contact-table .phone { white-space:nowrap; }
 .contact-table .c-wrap6 { max-width:6em; white-space:normal; word-break:break-all; }
+.contact-table .c-wrap10 { max-width:10em; white-space:normal; word-break:break-all; }
 @media (max-width: 640px) {
   .contact-table { font-size: 12.5px; }
   .contact-table th, .contact-table td { padding: 7px 4px; }

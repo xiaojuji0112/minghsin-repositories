@@ -769,7 +769,7 @@ function renderContacts() {
   $("contactTable").innerHTML = head + (isAdmin() ? "<th>操作</th>" : "") + "</tr>" +
     (list.length ? list.map((c) => `
     <tr>
-      <td class="c-name">${esc(c.name)}</td>
+      <td class="c-name${vendor ? " c-wrap10" : ""}">${esc(c.name)}</td>
       <td class="c-wrap6">${esc(c.title || "—")}</td>
       ${vendor ? `<td class="c-wrap6">${esc(c.person || "—")}</td>` : ""}
       <td>${tel(c.phone)}</td>

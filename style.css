@@ -414,3 +414,5 @@ html, body { min-height:100dvh; }
 #view-assetitems .asset-search { margin-bottom:14px; }
 
 #view-assets, #view-assetitems, #view-assetunits, #view-assetdetail { padding-bottom:90px; }
+
+.sheet .primary-btn { display:block; margin-top:12px; }

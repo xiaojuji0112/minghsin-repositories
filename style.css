@@ -239,7 +239,7 @@ body.locked #loginClose { display: none; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
 .cal-head { text-align: center; font-weight: 800; font-size: 13px; padding: 6px 0; color: var(--muted); }
 .cal-head.weekend { color: var(--red); }
-.cal-cell { background:#202329; border:1px solid #2c3037; border-radius:12px; height:84px; padding:6px; cursor:pointer; overflow:hidden; }
+.cal-cell { background:#202329; border:1px solid #2c3037; border-radius:12px; height:66px; padding:5px; cursor:pointer; overflow:hidden; }
 .cal-cell.other { opacity: .38; }
 .cal-cell.today { border:2px solid var(--green); background:#1d2a3a; }
 .cal-cell.selected { outline:2px solid var(--orange); }

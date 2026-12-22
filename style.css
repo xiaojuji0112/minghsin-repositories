@@ -212,7 +212,9 @@ body.locked #loginClose { display: none; }
 #sheetLogoutBtn { margin-top: 12px; width: 100%; }
 .contacts-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .contact-table { width:max-content; min-width:100%; font-size: 14px; }
-.contact-table th, .contact-table td { white-space:nowrap; padding: 8px 10px; }
+.contact-table th, .contact-table td { padding: 8px 10px; }
+.contact-table .phone { white-space:nowrap; }
+.contact-table .c-wrap6 { max-width:6em; white-space:normal; word-break:break-all; }
 @media (max-width: 640px) {
   .contact-table { font-size: 12.5px; }
   .contact-table th, .contact-table td { padding: 7px 4px; }

@@ -770,8 +770,8 @@ function renderContacts() {
     (list.length ? list.map((c) => `
     <tr>
       <td class="c-name">${esc(c.name)}</td>
-      <td>${esc(c.title || "—")}</td>
-      ${vendor ? `<td>${esc(c.person || "—")}</td>` : ""}
+      <td class="c-wrap6">${esc(c.title || "—")}</td>
+      ${vendor ? `<td class="c-wrap6">${esc(c.person || "—")}</td>` : ""}
       <td>${tel(c.phone)}</td>
       ${vendor ? `<td>${tel(c.landline)}</td>` : ""}
       <td class="c-note">${esc(c.note || "—")}</td>

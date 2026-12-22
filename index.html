@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=112">
+<link rel="stylesheet" href="style.css?v=113">
 </head>
 <body>
 <header class="topbar">
@@ -127,7 +127,9 @@
 
   <section id="view-board" class="view">
     <div id="todoReminder" class="todo-reminder hidden"></div>
-    <button id="annOpenBtn" class="primary-btn" type="button" style="margin-bottom:14px">發布公告</button>
+    <div class="board-head"><h2 class="page-title">布告欄</h2>
+      <button id="annOpenBtn" class="primary-btn board-publish" type="button">＋ 發布公告</button></div>
+    <div id="boardCats" class="board-cats"></div>
     <div id="boardList" class="board-list"></div>
   </section>
   <section id="view-contacts" class="view">
@@ -467,6 +469,9 @@
       <div><h2 id="boardFormTitle">發布公告</h2></div>
       <button id="annClose" class="chip-btn" type="button" aria-label="關閉">✕</button>
     </div>
+    <label class="field">分類
+      <select id="annCategory"><option>一般公告</option><option>工地通知</option><option>安全宣導</option><option>活動訊息</option></select>
+    </label>
     <label class="field">標題
       <input id="annTitle" type="text" maxlength="80" placeholder="公告標題">
     </label>
@@ -475,6 +480,13 @@
     </label>
     <button id="annSubmit" class="primary-btn" type="button">發布公告</button>
     <p id="annStatus" class="status"></p>
+  </div>
+</div>
+
+<div id="annDetailSheet" class="sheet-backdrop hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <button id="annDetailClose" class="sheet-close" type="button">✕</button>
+    <div id="annDetailBody"></div>
   </div>
 </div>
 
@@ -561,6 +573,6 @@
   </div>
 </div>
 
-<script src="app.js?v=111"></script>
+<script src="app.js?v=113"></script>
 </body>
 </html>

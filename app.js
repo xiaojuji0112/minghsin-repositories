@@ -599,52 +599,89 @@ function resetAnnForm() {
   editingAnnId = null;
   $("boardFormTitle").textContent = "發布公告";
   $("annSubmit").textContent = "發布公告";
-  $("annTitle").value = ""; $("annBody").value = "";
+  $("annTitle").value = ""; $("annBody").value = ""; $("annCategory").value = "一般公告";
   setStatus("annStatus", "");
 }
 
+let boardCat = "全部";
+const viewedAnns = new Set();
+function annDate(a) { return String(a.created_at || "").slice(5, 16).replace("T", " "); }
 function renderBoard() {
   $("annOpenBtn").classList.toggle("hidden", !me());
-  const list = state.announcements || [];
-  $("boardList").innerHTML = list.length ? list.map((a) => `
-    <article class="ann-card">
+  const cats = ["全部", "一般公告", "工地通知", "安全宣導", "活動訊息"];
+  $("boardCats").innerHTML = cats.map((c) =>
+    `<button type="button" class="board-cat${c === boardCat ? " active" : ""}" data-board-cat="${c}">${c}</button>`).join("");
+  document.querySelectorAll("[data-board-cat]").forEach((el) =>
+    el.addEventListener("click", () => { boardCat = el.dataset.boardCat; renderBoard(); }));
+  const list = (state.announcements || []).filter((a) => boardCat === "全部" || (a.category || "一般公告") === boardCat);
+  $("boardList").innerHTML = list.length ? list.map((a) => {
+    const cat = a.category || "一般公告";
+    const comments = (state.ann_comments || []).filter((c) => c.ann_id === a.id).length;
+    return `<article class="ann-card cat-${cat}" data-ann-open="${a.id}">
+      <div class="ann-top"><span class="ann-tag">${esc(cat)}</span>
+        <span class="ann-date">${esc(annDate(a))}</span></div>
       <h3>${esc(a.title)}</h3>
-      <div class="ann-date">${a.author ? esc(a.author) + "・" : ""}${esc(String(a.created_at || "").slice(0, 10))}</div>
       ${a.body ? `<div class="ann-body">${esc(a.body)}</div>` : ""}
-      <div class="ann-comments">
-        <div class="ann-comments-title">留言</div>
-        ${(state.ann_comments || []).filter((c) => c.ann_id === a.id).map((c) =>
-          `<div class="ann-comment"><b>${esc(c.author)}</b>：${esc(c.body)}
-            ${(isAdmin() || (me() && c.author === me().username))
-              ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</div>`).join("")}
-        ${me() ? `<div class="ann-comment-form">
-          <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
-          <button type="button" class="mini-btn" data-comment-send="${a.id}">送出</button>
-        </div>` : ""}
+      <div class="ann-foot">
+        <span class="ann-author"><span class="ann-avatar">${esc((a.author || "?").slice(-1))}</span>${esc(a.author || "")}</span>
+        <span class="ann-stats"><span>👁 瀏覽 ${a.views || 0}</span><span>💬 留言 ${comments}</span></span>
       </div>
-      ${(isAdmin() || (me() && a.author === me().username)) ? `<div class="row-actions">
-        <button type="button" data-ann-edit="${a.id}">修改</button>
-        <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
-    </article>`).join("")
-    : `<div class="empty">目前沒有公告</div>`;
-  document.querySelectorAll("[data-ann-edit]").forEach((el) =>
-    el.addEventListener("click", () => editAnn(Number(el.dataset.annEdit))));
-  document.querySelectorAll("[data-ann-del]").forEach((el) =>
-    el.addEventListener("click", () => deleteAnn(Number(el.dataset.annDel))));
-  document.querySelectorAll("[data-comment-send]").forEach((el) =>
-    el.addEventListener("click", () => sendComment(Number(el.dataset.commentSend))));
-  document.querySelectorAll("[data-comment-input]").forEach((el) =>
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter") sendComment(Number(el.dataset.commentInput)); }));
-  document.querySelectorAll("[data-comment-del]").forEach((el) =>
+    </article>`;
+  }).join("") : `<div class="empty">目前沒有公告</div>`;
+  document.querySelectorAll("[data-ann-open]").forEach((el) =>
+    el.addEventListener("click", () => openAnnDetail(Number(el.dataset.annOpen))));
+}
+function openAnnDetail(id) {
+  const a = (state.announcements || []).find((x) => x.id === id);
+  if (!a) return;
+  if (!viewedAnns.has(id)) {
+    viewedAnns.add(id);
+    api(`/api/announcements/${id}/view`, { method: "POST" }).then(() => { a.views = (a.views || 0) + 1; }).catch(() => {});
+  }
+  const cat = a.category || "一般公告";
+  const comments = (state.ann_comments || []).filter((c) => c.ann_id === a.id);
+  $("annDetailBody").innerHTML = `
+    <div class="ann-top"><span class="ann-tag">${esc(cat)}</span>
+      <span class="ann-date">${esc(annDate(a))}</span></div>
+    <h2 style="margin-bottom:10px">${esc(a.title)}</h2>
+    ${a.body ? `<div class="ann-body">${esc(a.body)}</div>` : ""}
+    <div class="ann-foot">
+      <span class="ann-author"><span class="ann-avatar">${esc((a.author || "?").slice(-1))}</span>${esc(a.author || "")}</span>
+      <span class="ann-stats"><span>👁 瀏覽 ${a.views || 0}</span><span>💬 留言 ${comments.length}</span></span>
+    </div>
+    ${(isAdmin() || (me() && a.author === me().username)) ? `<div class="row-actions">
+      <button type="button" data-ann-edit="${a.id}">修改</button>
+      <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
+    <div class="ann-comments">
+      <div class="ann-comments-title">留言</div>
+      ${comments.map((c) => `<div class="ann-comment"><b>${esc(c.author)}</b>：${esc(c.body)}
+        ${(isAdmin() || (me() && c.author === me().username))
+          ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</div>`).join("")}
+      ${me() ? `<div class="ann-comment-form">
+        <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
+        <button type="button" class="mini-btn" data-comment-send="${a.id}">送出</button>
+      </div>` : ""}
+    </div>`;
+  $("annDetailSheet").classList.remove("hidden");
+  document.querySelectorAll("#annDetailBody [data-ann-edit]").forEach((el) =>
+    el.addEventListener("click", () => { $("annDetailSheet").classList.add("hidden"); editAnn(Number(el.dataset.annEdit)); }));
+  document.querySelectorAll("#annDetailBody [data-ann-del]").forEach((el) =>
+    el.addEventListener("click", async () => { $("annDetailSheet").classList.add("hidden"); await deleteAnn(Number(el.dataset.annDel)); }));
+  document.querySelectorAll("#annDetailBody [data-comment-send]").forEach((el) =>
+    el.addEventListener("click", () => sendComment(Number(el.dataset.commentSend), true)));
+  document.querySelectorAll("#annDetailBody [data-comment-input]").forEach((el) =>
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") sendComment(Number(el.dataset.commentInput), true); }));
+  document.querySelectorAll("#annDetailBody [data-comment-del]").forEach((el) =>
     el.addEventListener("click", async () => {
       if (!confirm("確定刪除這則留言？")) return;
-      try { await api("/api/ann-comments/" + el.dataset.commentDel, { method: "DELETE" }); await loadState(); }
+      try { await api("/api/ann-comments/" + el.dataset.commentDel, { method: "DELETE" }); await loadState(); openAnnDetail(id); }
       catch (e) { alert(e.message); }
     }));
 }
+$("annDetailClose").addEventListener("click", () => { $("annDetailSheet").classList.add("hidden"); renderBoard(); });
 
 const sendingComments = new Set();
-async function sendComment(annId) {
+async function sendComment(annId, reopen) {
   if (sendingComments.has(annId)) return;
   const input = document.querySelector(`[data-comment-input="${annId}"]`);
   const text = input.value.trim();
@@ -654,6 +691,7 @@ async function sendComment(annId) {
   try {
     await api(`/api/announcements/${annId}/comments`, { method: "POST", body: JSON.stringify({ body: text }) });
     await loadState();
+    if (reopen) openAnnDetail(annId);
   } catch (e) { alert(e.message); }
   sendingComments.delete(annId);
 }
@@ -665,6 +703,7 @@ function editAnn(id) {
   $("annSubmit").textContent = "儲存修改";
   $("annTitle").value = a.title;
   $("annBody").value = a.body || "";
+  $("annCategory").value = a.category || "一般公告";
   setStatus("annStatus", "");
   $("annSheet").classList.remove("hidden");
 }
@@ -672,7 +711,7 @@ function editAnn(id) {
 async function submitAnn() {
   const title = $("annTitle").value.trim();
   if (!title) { setStatus("annStatus", "請輸入公告標題", "error"); return; }
-  const body = { title, body: $("annBody").value.trim() };
+  const body = { title, body: $("annBody").value.trim(), category: $("annCategory").value };
   $("annSubmit").disabled = true;
   try {
     if (editingAnnId)

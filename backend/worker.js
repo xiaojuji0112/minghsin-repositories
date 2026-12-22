@@ -114,7 +114,7 @@ async function state(db, me = null) {
   const claims = (await db.prepare(
     "SELECT id, person_id, date, detail, amount, proof_given, claimed, created_by, voucher FROM claims ORDER BY date DESC, id DESC").all()).results;
   const announcements = (await db.prepare(
-    "SELECT id, title, body, author, created_at, updated_at FROM announcements ORDER BY id DESC").all()).results;
+    "SELECT id, title, body, author, category, views, created_at, updated_at FROM announcements ORDER BY id DESC").all()).results;
   const annComments = me ? (await db.prepare(
     "SELECT id, ann_id, author, body, created_at FROM ann_comments ORDER BY id").all()).results : [];
   // Contacts contain phone numbers: only logged-in users receive them.
@@ -475,8 +475,10 @@ export default {
         const body = await req.json().catch(() => ({}));
         const title = cleanText(body.title, 80);
         if (!title) return err("請輸入公告標題");
-        const r = await db.prepare("INSERT INTO announcements(title,body,author) VALUES(?,?,?)")
-          .bind(title, cleanText(body.body, 2000), me.username).run();
+        const cats = ["一般公告","工地通知","安全宣導","活動訊息"];
+        const cat = cats.includes(body.category) ? body.category : "一般公告";
+        const r = await db.prepare("INSERT INTO announcements(title,body,author,category) VALUES(?,?,?,?)")
+          .bind(title, cleanText(body.body, 2000), me.username, cat).run();
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const annMatch = path.match(/^\/api\/announcements\/(\d+)$/);
@@ -494,8 +496,10 @@ export default {
         const body = await req.json().catch(() => ({}));
         const title = cleanText(body.title, 80);
         if (!title) return err("請輸入公告標題");
-        await db.prepare("UPDATE announcements SET title=?, body=?, updated_at=datetime('now') WHERE id=?")
-          .bind(title, cleanText(body.body, 2000), Number(annMatch[1])).run();
+        const cats = ["一般公告","工地通知","安全宣導","活動訊息"];
+        const cat = cats.includes(body.category) ? body.category : "一般公告";
+        await db.prepare("UPDATE announcements SET title=?, body=?, category=?, updated_at=datetime('now') WHERE id=?")
+          .bind(title, cleanText(body.body, 2000), cat, Number(annMatch[1])).run();
         return json({ ok: true });
       }
 
@@ -672,6 +676,11 @@ export default {
         return json({ ok: true });
       }
 
+      const annViewMatch = path.match(/^\/api\/announcements\/(\d+)\/view$/);
+      if (annViewMatch && req.method === "POST") {
+        await db.prepare("UPDATE announcements SET views=views+1 WHERE id=?").bind(Number(annViewMatch[1])).run();
+        return json({ ok: true });
+      }
       const annCommentMatch = path.match(/^\/api\/announcements\/(\d+)\/comments$/);
       if (annCommentMatch && req.method === "POST") {
         const body = await req.json().catch(() => ({}));

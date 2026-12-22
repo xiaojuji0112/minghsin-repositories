@@ -408,3 +408,7 @@ html, body { min-height:100dvh; }
 .asset-photos { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
 .asset-photos img { width:96px; height:96px; object-fit:cover; border-radius:12px; }
 .asset-log-photo { width:120px; border-radius:10px; margin-top:6px; display:block; }
+
+#view-assets .primary-btn, #view-assetitems .primary-btn,
+#assetDetailBody .primary-btn { display:block; width:100%; margin:0 0 14px; }
+#view-assetitems .asset-search { margin-bottom:14px; }

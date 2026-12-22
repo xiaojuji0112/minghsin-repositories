@@ -476,3 +476,15 @@ html, body { min-height:100dvh; }
 .cal-time-會議 { background:#8b5cf6; }
 .cal-time-其他 { background:#4b5563; }
 .cal-item { cursor:pointer; }
+
+.asset-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+.asset-stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
+.asset-stat span { font-size:13px; font-weight:700; color:#7db8f0; display:block; }
+.asset-stat strong { font-size:28px; display:block; margin:2px 0; }
+.asset-stat small { color:var(--muted); font-size:13px; }
+.asset-stat.warn span { color:#ff8a80; }
+.asset-stat.warn strong { color:#ff5a4e; }
+.asset-stat.total strong { color:#f2c94c; }
+.asset-cat-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.asset-cat-desc { color:var(--muted); font-size:13px; font-weight:400; }
+#assetCatList .count-badge { background:#1d3a5f; color:#fff; }

@@ -1445,12 +1445,20 @@ const unitsOf = (itemId) => assetUnits().filter(u => u.item_id === itemId);
 const validUnitsOf = (itemId) => unitsOf(itemId).filter(u => u.status !== "已報廢");
 function assetPhotosOf(item) { try { return JSON.parse(item.photos || "[]"); } catch { return []; } }
 function renderAssets() {
+  const units = assetUnits().filter(u => u.status !== "已報廢");
+  const broken = units.filter(u => u.status === "故障損壞").length;
+  $("assetStats").innerHTML = `
+    <div class="asset-stat"><span>🔨 總項目</span><strong>${ASSET_CATS.length}</strong><small>分類</small></div>
+    <div class="asset-stat total"><span>📦 總數量</span><strong>${units.length}</strong><small>件</small></div>
+    <div class="asset-stat warn"><span>⚠️ 損壞數量</span><strong>${broken}</strong><small>件</small></div>`;
   $("assetCatList").innerHTML = ASSET_CATS.map(([ico, cat]) => {
     const ids = assetItems().filter(i => i.category === cat).map(i => i.id);
     const total = assetUnits().filter(u => ids.includes(u.item_id) && u.status !== "已報廢").length;
+    const desc = (ASSET_PRESETS[cat] || []).slice(0, 3).join("、") + "等";
     return `<button type="button" class="overview-row" data-asset-cat="${cat}">
-      <span class="overview-ico">${ico}</span>${cat}
-      <span class="count-badge">${total}</span><span class="overview-arrow">›</span></button>`;
+      <span class="overview-ico">${ico}</span>
+      <span class="asset-cat-main">${cat}<span class="asset-cat-desc">${desc}</span></span>
+      <span class="count-badge">${total} 件</span><span class="overview-arrow">›</span></button>`;
   }).join("");
   document.querySelectorAll("[data-asset-cat]").forEach(btn =>
     btn.addEventListener("click", () => {

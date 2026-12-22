@@ -1371,6 +1371,20 @@ const ASSET_CATS = [
   ["🏗️","施工設備"],["🪜","梯具及高空設備"],["⛑️","安全防護用品"],["💻","辦公設備"],
   ["🪑","家具及生活設備"],["🛒","交通及搬運設備"],["🧯","消防及緊急設備"],
   ["🚧","圍籬及交通管制設備"],["📦","其他用品"]];
+const ASSET_PRESETS = {
+  "電動工具":["充電式電鑽","充電式起子機","衝擊起子機","電動扳手","砂輪機","電動鎚鑽","圓鋸機","切斷機","電動攪拌機","電動槌"],
+  "手工具":["板手","鉗子","鐵鎚","螺絲起子","捲尺","美工刀"],
+  "測量儀器":["全站儀","水準儀","雷射水平儀","測距儀"],
+  "電氣及供電設備":["發電機","延長線","工作燈","電纜"],
+  "施工設備":["震動棒","抽水機","電焊機","空壓機","攪拌機"],
+  "梯具及高空設備":["鋁梯","活動鷹架","工作平台"],
+  "安全防護用品":["安全帽","安全帶","防護面罩","手套","口罩"],
+  "辦公設備":["電腦","螢幕","印表機","對講機"],
+  "家具及生活設備":["辦公桌","椅子","冰箱","冷氣","飲水機"],
+  "交通及搬運設備":["手推車","油壓拖板車"],
+  "消防及緊急設備":["滅火器","急救箱","警示燈"],
+  "圍籬及交通管制設備":["交通錐","拒馬","活動圍籬"],
+  "其他用品":["其他"]};
 let currentAssetCat = "", currentAssetItemId = null, currentAssetUnitId = null;
 let editingAssetItemId = null, assetPhotoData = [];
 const assetItems = () => state.asset_items || [];
@@ -1479,6 +1493,7 @@ function openAssetSheet(item) {
   $("assetSheetTitle").textContent = item ? "編輯品項" : "新增資產";
   $("assetCategory").innerHTML = ASSET_CATS.map(([, c]) => `<option>${c}</option>`).join("");
   $("assetCategory").value = item ? item.category : (currentAssetCat || ASSET_CATS[0][1]);
+  fillAssetItemSelect(item ? item.name : "");
   $("assetName").value = item ? item.name : "";
   $("assetBrand").value = item ? (item.brand || "") : "";
   $("assetModel").value = item ? (item.model || "") : "";
@@ -1491,6 +1506,17 @@ $("assetKeeper").value = "";
   renderAssetPhotoPreview();
   $("assetSheet").classList.remove("hidden");
 }
+function fillAssetItemSelect(selected) {
+  const presets = ASSET_PRESETS[$("assetCategory").value] || [];
+  $("assetItemSelect").innerHTML = presets.map(n => `<option>${n}</option>`).join("") +
+    `<option value="__custom">自行輸入</option>`;
+  if (selected && presets.includes(selected)) $("assetItemSelect").value = selected;
+  else if (selected) $("assetItemSelect").value = "__custom";
+  $("assetNameField").classList.toggle("hidden", $("assetItemSelect").value !== "__custom");
+}
+$("assetCategory").addEventListener("change", () => fillAssetItemSelect(""));
+$("assetItemSelect").addEventListener("change", () =>
+  $("assetNameField").classList.toggle("hidden", $("assetItemSelect").value !== "__custom"));
 function renderAssetPhotoPreview() {
   $("assetPhotoPreview").innerHTML = assetPhotoData.map(p => `<img src="${p}" alt="">`).join("");
 }
@@ -1508,7 +1534,8 @@ $("assetSearch").addEventListener("input", renderAssetItems);
 let assetSaving = false;
 $("assetSaveBtn").addEventListener("click", async () => {
   if (assetSaving) return; assetSaving = true; $("assetSaveBtn").disabled = true;
-  const payload = { category: $("assetCategory").value, name: $("assetName").value.trim(),
+  const payload = { category: $("assetCategory").value,
+    name: $("assetItemSelect").value === "__custom" ? $("assetName").value.trim() : $("assetItemSelect").value,
     brand: $("assetBrand").value.trim(), model: $("assetModel").value.trim(),
     spec: $("assetSpec").value.trim(), photos: assetPhotoData, note: $("assetNote").value.trim() };
   try {

@@ -315,12 +315,13 @@
         <input id="assetPhotos" type="file" accept="image/*" multiple>
       </label>
       <div id="assetPhotoPreview" class="asset-photos"></div>
-      <label class="field">品項名稱<input id="assetName" type="text" maxlength="80"></label>
       <label class="field">資產分類<select id="assetCategory"></select></label>
+      <label class="field">品項分類<select id="assetItemSelect"></select></label>
+      <label class="field hidden" id="assetNameField">品項名稱<input id="assetName" type="text" maxlength="80"></label>
       <label class="field">品牌<input id="assetBrand" type="text" maxlength="60"></label>
       <label class="field">型號<input id="assetModel" type="text" maxlength="60"></label>
       <label class="field">規格<input id="assetSpec" type="text" maxlength="120"></label>
-      <label class="field" id="assetQtyField">採購數量<input id="assetQty" type="number" min="1" max="200" step="1" value="1"></label>
+      <label class="field" id="assetQtyField">數量<input id="assetQty" type="number" min="1" max="200" step="1" value="1"></label>
       <label class="field">保管人<input id="assetKeeper" type="text" maxlength="40"></label>
       <label class="field">備註<input id="assetNote" type="text" maxlength="300"></label>
       <button id="assetSaveBtn" class="primary-btn" type="button">儲存</button>
@@ -560,6 +561,6 @@
   </div>
 </div>
 
-<script src="app.js?v=108"></script>
+<script src="app.js?v=109"></script>
 </body>
 </html>

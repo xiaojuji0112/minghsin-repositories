@@ -1497,7 +1497,6 @@ $("assetPhotos").addEventListener("change", async (e) => {
   assetPhotoData = assetPhotoData.slice(0, 6);
   renderAssetPhotoPreview();
 });
-$("assetAddBtnTop").addEventListener("click", () => openAssetSheet(null));
 $("assetAddBtn").addEventListener("click", () => openAssetSheet(null));
 $("assetClose").addEventListener("click", () => $("assetSheet").classList.add("hidden"));
 $("assetBackBtn").addEventListener("click", () => { currentSection = "assets"; showView(); renderAssets(); });

@@ -112,7 +112,7 @@ td.editable:active { background: #3a2c1c; }
 .seg { flex: 1; border: 0; background: transparent; padding: 10px; border-radius: 9px; font-size: 16px; cursor: pointer; }
 .seg.active { background: var(--green); color: #fff; font-weight: 700; }
 .primary-btn {
-  width: 100%; border: 0; background: var(--orange); color: #fff; font-size: 17px;
+  width: 100%; border: 0; background: var(--green); color: #fff; font-size: 17px;
   font-weight: 800; padding: 13px; border-radius: 14px; cursor: pointer;
 }
 .primary-btn:disabled { opacity: .55; }
@@ -316,7 +316,7 @@ body.locked #loginClose { display: none; }
 .fund-badge.s1 { background:#2e3238; color:#f2c94c; }
 .fund-badge.s2 { background:#1e3a2a; color:#2e7fd9; }
 @media (max-width:640px){ .fund-cards{grid-template-columns:1fr} .top-nav-btn{padding:8px 11px;font-size:13px} }
-.mini-btn { border:1px solid var(--border); background: var(--card); color:var(--green-2); border-radius:8px; padding:5px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+.mini-btn { border:1px solid var(--border); background: var(--card); color:#7db8f0; border-radius:8px; padding:5px 12px; font-size:13px; font-weight:700; cursor:pointer; }
 .mini-btn.del { color:var(--red); }
 .claim-table th:nth-child(1), .claim-table td:nth-child(1) { width:64px; }
 .claim-table th:nth-child(3), .claim-table td:nth-child(3) { width:150px; padding-left:24px; }

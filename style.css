@@ -389,3 +389,9 @@ html, body { min-height:100dvh; }
 .overview-row:active { background:rgba(0,0,0,.05); }
 .overview-ico { font-size:24px; width:32px; text-align:center; }
 .overview-arrow { margin-left:auto; color:var(--muted); font-size:22px; }
+
+.page-title { margin:4px 0 14px; font-size:22px; }
+.count-badge { margin-left:auto; background:#e7f2e9; color:#14532d; border-radius:999px;
+  padding:2px 12px; font-size:15px; font-weight:800; }
+.count-badge + .overview-arrow { margin-left:8px; }
+.asset-item { cursor:default; }

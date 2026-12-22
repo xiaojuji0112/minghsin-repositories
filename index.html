@@ -283,9 +283,35 @@
       <button type="button" class="overview-row" data-overview-go="contacts"><span class="overview-ico">📇</span>通訊錄<span class="overview-arrow">›</span></button>
       <button type="button" class="overview-row" data-overview-go="calendar"><span class="overview-ico">📅</span>行事曆<span class="overview-arrow">›</span></button>
       <button type="button" class="overview-row" data-overview-go="todos"><span class="overview-ico">✅</span>工作待辦<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="assets"><span class="overview-ico">🧰</span>資產管理<span class="overview-arrow">›</span></button>
       <button type="button" class="overview-row hidden" id="overviewFundRow" data-overview-go="fund"><span class="overview-ico">🧾</span>零用金申請<span class="overview-arrow">›</span></button>
     </div>
   </section>
+  <section id="view-assets" class="view">
+    <h2 class="page-title">資產管理</h2>
+    <div id="assetCatList" class="overview-list"></div>
+  </section>
+  <section id="view-assetitems" class="view">
+    <button id="assetBackBtn" class="mini-btn" type="button">‹ 回資產分類</button>
+    <h2 class="page-title" id="assetCatTitle"></h2>
+    <div id="assetItemList" class="overview-list"></div>
+    <button id="assetAddBtn" class="primary-btn hidden" type="button">＋ 新增品項</button>
+  </section>
+  <div id="assetSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <button id="assetClose" class="sheet-close" type="button">✕</button>
+      <h2 id="assetSheetTitle">新增品項</h2>
+      <label class="field">品項名稱<input id="assetName" type="text" maxlength="80"></label>
+      <label class="field">數量<input id="assetQty" type="number" min="0" step="1" value="1"></label>
+      <label class="field">狀態
+        <select id="assetStatus"><option>正常</option><option>故障</option><option>維修中</option><option>已報廢</option></select>
+      </label>
+      <label class="field">備註<input id="assetNote" type="text" maxlength="200"></label>
+      <button id="assetSaveBtn" class="primary-btn" type="button">儲存</button>
+      <button id="assetDeleteBtn" class="primary-btn danger hidden" type="button">刪除品項</button>
+      <p id="assetSheetStatus" class="status"></p>
+    </div>
+  </div>
 </main>
 
 <nav class="bottom-nav">
@@ -496,6 +522,6 @@
   </div>
 </div>
 
-<script src="app.js?v=94"></script>
+<script src="app.js?v=95"></script>
 </body>
 </html>

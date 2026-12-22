@@ -1224,7 +1224,7 @@ document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 document.querySelectorAll("[data-overview-go]").forEach((btn) =>
-  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); }));
+  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); }));
 $("adminBtn").addEventListener("click", () => {
   if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");
@@ -1359,3 +1359,75 @@ $("sheetLogoutBtn").addEventListener("click", doLogout);
 
 if (!token()) { renderAdmin(); setLocked(true); }
 loadState().catch((e) => setStatus("homeStatus", "載入失敗：" + e.message, "error"));
+
+/* ---------- 資產管理 demo ---------- */
+const ASSET_CATS = [
+  ["🔌","電動工具"],["🔧","手工具"],["📐","測量儀器"],["🔋","電氣及供電設備"],
+  ["🏗️","施工設備"],["🪜","梯具及高空設備"],["⛑️","安全防護用品"],["💻","辦公設備"],
+  ["🪑","家具及生活設備"],["🛒","交通及搬運設備"],["🧯","消防及緊急設備"],
+  ["🚧","圍籬及交通管制設備"],["📦","其他用品"]];
+let currentAssetCat = "";
+let editingAssetId = null;
+function renderAssets() {
+  const assets = state.assets || [];
+  $("assetCatList").innerHTML = ASSET_CATS.map(([ico, cat]) => {
+    const total = assets.filter(a => a.category === cat && a.status !== "已報廢")
+      .reduce((sum, a) => sum + Number(a.qty || 0), 0);
+    return `<button type="button" class="overview-row" data-asset-cat="${cat}">
+      <span class="overview-ico">${ico}</span>${cat}
+      <span class="count-badge">${total}</span><span class="overview-arrow">›</span></button>`;
+  }).join("");
+  document.querySelectorAll("[data-asset-cat]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      currentAssetCat = btn.dataset.assetCat;
+      currentSection = "assetitems"; showView(); renderAssetItems();
+    }));
+}
+function renderAssetItems() {
+  $("assetCatTitle").textContent = currentAssetCat;
+  const items = (state.assets || []).filter(a => a.category === currentAssetCat);
+  $("assetItemList").innerHTML = items.length ? items.map(a => `
+    <div class="overview-row asset-item" data-asset-id="${a.id}">
+      <div><div>${esc(a.name)}</div>
+      ${a.status !== "正常" ? `<div class="d-note">${esc(a.status)}</div>` : ""}
+      ${a.note ? `<div class="d-note">${esc(a.note)}</div>` : ""}</div>
+      <span class="count-badge">x${a.qty}</span>
+    </div>`).join("")
+    : `<div class="overview-row">這個分類還沒有品項</div>`;
+  $("assetAddBtn").classList.toggle("hidden", !isAdmin());
+  if (isAdmin()) document.querySelectorAll("[data-asset-id]").forEach(el =>
+    el.addEventListener("click", () => openAssetSheet(Number(el.dataset.assetId))));
+}
+function openAssetSheet(id) {
+  editingAssetId = id;
+  const a = id ? (state.assets || []).find(x => x.id === id) : null;
+  $("assetSheetTitle").textContent = a ? "修改品項" : "新增品項";
+  $("assetName").value = a ? a.name : "";
+  $("assetQty").value = a ? a.qty : 1;
+  $("assetStatus").value = a ? a.status : "正常";
+  $("assetNote").value = a ? (a.note || "") : "";
+  $("assetDeleteBtn").classList.toggle("hidden", !a);
+  $("assetSheet").classList.remove("hidden");
+}
+$("assetBackBtn").addEventListener("click", () => { currentSection = "assets"; showView(); renderAssets(); });
+$("assetAddBtn").addEventListener("click", () => openAssetSheet(null));
+$("assetClose").addEventListener("click", () => $("assetSheet").classList.add("hidden"));
+$("assetSaveBtn").addEventListener("click", async () => {
+  const payload = { category: currentAssetCat, name: $("assetName").value.trim(),
+    qty: Number($("assetQty").value) || 0, status: $("assetStatus").value, note: $("assetNote").value.trim() };
+  if (!payload.name) return setStatus("assetSheetStatus", "請填品項名稱", "error");
+  try {
+    await api(editingAssetId ? `/api/assets/${editingAssetId}` : "/api/assets",
+      { method: editingAssetId ? "PUT" : "POST", body: JSON.stringify(payload) });
+    $("assetSheet").classList.add("hidden");
+    await loadState(); renderAssets(); renderAssetItems();
+  } catch (e) { setStatus("assetSheetStatus", e.message, "error"); }
+});
+$("assetDeleteBtn").addEventListener("click", async () => {
+  if (!editingAssetId || !confirm("確定刪除這個品項？")) return;
+  try {
+    await api(`/api/assets/${editingAssetId}`, { method: "DELETE" });
+    $("assetSheet").classList.add("hidden");
+    await loadState(); renderAssets(); renderAssetItems();
+  } catch (e) { setStatus("assetSheetStatus", e.message, "error"); }
+});

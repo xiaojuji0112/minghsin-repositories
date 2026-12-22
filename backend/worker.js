@@ -131,9 +131,11 @@ async function state(db, me = null) {
     "SELECT todo_id, username, status FROM todo_assignees ORDER BY todo_id, username").all()).results : [];
   const fundClaims = me && me.role === "admin" ? (await db.prepare(
     "SELECT id, date, person, detail, amount, proof, status, author, voucher FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
+  const assets = me ? (await db.prepare(
+    "SELECT id, category, name, qty, status, note FROM assets ORDER BY category, id").all()).results : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
   const lastMonthClaim = me && me.role === "admin" ? Number(await getSetting(db, "last_month_claim") || 0) : 0;
-  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, me };
+  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, assets, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, me };
 }
 
 export default {
@@ -685,6 +687,41 @@ export default {
         if (!c) return err("找不到這則留言", 404);
         if (!isAdminUser && c.author !== me.username) return err("只有留言者或管理員可以刪除", 403);
         await db.prepare("DELETE FROM ann_comments WHERE id=?").bind(Number(commentMatch[1])).run();
+        return json({ ok: true });
+      }
+
+      // Assets （資產管理）: admin edits; any logged-in user reads via /api/state.
+      if (path === "/api/assets" && req.method === "POST") {
+        if (!isAdminUser) return err("只有管理員可以新增資產", 403);
+        const body = await req.json().catch(() => ({}));
+        const category = cleanText(body.category, 40), name = cleanText(body.name, 80);
+        const qty = Math.max(0, Math.round(Number(body.qty) || 0));
+        const status = ["正常","故障","維修中","已報廢"].includes(body.status) ? body.status : "正常";
+        if (!category || !name) return err("請填分類與品項名稱");
+        const r = await db.prepare("INSERT INTO assets(category,name,qty,status,note) VALUES(?,?,?,?,?)")
+          .bind(category, name, qty, status, cleanText(body.note, 200)).run();
+        await audit(db, me.username, "新增資產", category, `${name} x${qty} ${status}`);
+        return json({ ok: true, id: r.meta.last_row_id });
+      }
+      const assetMatch = path.match(/^\/api\/assets\/(\d+)$/);
+      if (assetMatch && (req.method === "PUT" || req.method === "DELETE")) {
+        if (!isAdminUser) return err("只有管理員可以修改資產", 403);
+        const old = await db.prepare("SELECT category, name FROM assets WHERE id=?")
+          .bind(Number(assetMatch[1])).first();
+        if (!old) return err("找不到這筆資產", 404);
+        if (req.method === "DELETE") {
+          await db.prepare("DELETE FROM assets WHERE id=?").bind(Number(assetMatch[1])).run();
+          await audit(db, me.username, "刪除資產", old.category, old.name);
+          return json({ ok: true });
+        }
+        const body = await req.json().catch(() => ({}));
+        const name = cleanText(body.name, 80);
+        const qty = Math.max(0, Math.round(Number(body.qty) || 0));
+        const status = ["正常","故障","維修中","已報廢"].includes(body.status) ? body.status : "正常";
+        if (!name) return err("請填品項名稱");
+        await db.prepare("UPDATE assets SET name=?, qty=?, status=?, note=? WHERE id=?")
+          .bind(name, qty, status, cleanText(body.note, 200), Number(assetMatch[1])).run();
+        await audit(db, me.username, "修改資產", old.category, `${name} x${qty} ${status}`);
         return json({ ok: true });
       }
 

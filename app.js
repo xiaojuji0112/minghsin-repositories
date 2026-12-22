@@ -1448,8 +1448,8 @@ function renderAssetDetail() {
         <div class="detail-row"><span>保管人</span><b>${esc(u.keeper || "—")}</b></div>
         <div class="detail-row"><span>備註</span><b>${esc(u.note || "—")}</b></div>
       </div>
-      <button id="assetEditUnitBtn" class="primary-btn" type="button">編輯這一件</button>
-      <button id="assetDeleteUnitBtn" class="primary-btn danger" type="button">刪除這一件</button>
+      <button id="assetEditUnitBtn" class="primary-btn" type="button">編輯</button>
+      <button id="assetDeleteUnitBtn" class="primary-btn danger" type="button">刪除</button>
     </div>
     <div class="panel"><h2>故障及維修歷史</h2>
       ${logs.length ? logs.map(l => `<div class="detail-row"><div>

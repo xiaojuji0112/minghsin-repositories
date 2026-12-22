@@ -1400,9 +1400,7 @@ function renderAssetItems() {
   $("assetItemList").innerHTML = items.length ? items.map(i => {
     const us = validUnitsOf(i.id);
     const n = (st) => us.filter(u => u.status === st).length;
-    const photo = assetPhotosOf(i)[0];
     return `<button type="button" class="overview-row asset-item-row" data-asset-item="${i.id}">
-      ${photo ? `<img class="asset-thumb" src="${photo}" alt="">` : `<span class="asset-thumb asset-thumb-empty">🧰</span>`}
       <span class="asset-item-main"><span class="asset-item-name">${esc(i.name)}</span>
       <span class="d-note">${esc(i.brand || "—")}${i.model ? " · " + esc(i.model) : ""}</span>
       <span class="d-note">總 ${us.length} · 正常 ${n("正常使用")} · 故障 ${n("故障損壞")} · 維修中 ${n("維修中")}</span></span>

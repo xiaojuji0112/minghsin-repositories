@@ -375,3 +375,8 @@ body.locked #loginClose { display: none; }
 
 .bottom-nav { position:fixed; left:0; right:0; bottom:0; transform:translateZ(0); }
 html, body { min-height:100dvh; }
+
+@media (max-width:640px){
+  .top-nav-btn, .admin-btn { padding:8px 10px; font-size:13px; white-space:nowrap; }
+  .brand h1 { font-size:17px; white-space:nowrap; }
+}

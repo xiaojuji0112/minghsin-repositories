@@ -324,7 +324,7 @@ async function saveCell() {
 /* ---------- admin ---------- */
 function renderAdmin() {
   const user = me();
-  $("adminBtn").textContent = !user ? "登入" : user.role === "admin" ? "管理員模式" : "員工模式";
+  $("adminBtn").textContent = !user ? "登入" : user.role === "admin" ? "管理員" : user.username;
   $("adminBtn").classList.toggle("on", !!user);
   $("adminGate").classList.toggle("hidden", isAdmin());
   $("adminPanel").classList.toggle("hidden", !isAdmin());
@@ -1221,6 +1221,7 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => { currentSection = btn.dataset.section; showView(); renderFund(); }));
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
+$("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 $("adminBtn").addEventListener("click", () => {
   if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");

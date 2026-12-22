@@ -95,7 +95,7 @@ function renderHome() {
         <div class="balance">$${fmt(p.balance)}</div>
         <div class="meta">${p.balance < 0 ? "需要補錢" : p.balance < 200 ? "餘額偏低" : "餘額充足"}</div>
       </div>
-      ${p.balance < 0 ? avatarHtml(p, 54) : ""}
+      ${p.balance < 0 ? avatarHtml(p, 70) : ""}
     </button>`).join("")
     : `<div class="empty">找不到這個人</div>`;
   document.querySelectorAll("[data-person]").forEach((el) =>

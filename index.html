@@ -276,17 +276,14 @@
     </div>
   </div>
   <section id="view-overview" class="view">
-    <div class="panel">
-      <h2>功能總覽</h2>
-      <div class="detail-list">
-        <div class="detail-row"><div><b>餐費管理</b><div class="d-note">看每人餐費餘額與月表，餘額不足會提醒補錢（管理員可點月表格子記帳）</div></div></div>
-        <div class="detail-row"><div><b>零用金管理</b><div class="d-note">點一個人看請領明細，可新增請領、勾證明已給、看請款狀態</div></div></div>
-        <div class="detail-row"><div><b>布告欄</b><div class="d-note">發布公告、公告底下留言</div></div></div>
-        <div class="detail-row"><div><b>通訊錄</b><div class="d-note">工務所與廠商電話，點電話可直接撥打，可搜尋</div></div></div>
-        <div class="detail-row"><div><b>行事曆</b><div class="d-note">點日期新增行程，可填時間，國定假日紅字</div></div></div>
-        <div class="detail-row"><div><b>工作待辦</b><div class="d-note">新增待辦指派人員，被指派者回覆與完成狀態一目了然</div></div></div>
-        <div class="detail-row"><div><b>右上角名字</b><div class="d-note">點自己的名字可改密碼；管理員點「管理員」進後台</div></div></div>
-      </div>
+    <div class="overview-list">
+      <button type="button" class="overview-row" data-overview-go="meal"><span class="overview-ico">🍚</span>餐費管理<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="claims"><span class="overview-ico">💰</span>零用金管理<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="board"><span class="overview-ico">📢</span>布告欄<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="contacts"><span class="overview-ico">📇</span>通訊錄<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="calendar"><span class="overview-ico">📅</span>行事曆<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row" data-overview-go="todos"><span class="overview-ico">✅</span>工作待辦<span class="overview-arrow">›</span></button>
+      <button type="button" class="overview-row hidden" id="overviewFundRow" data-overview-go="fund"><span class="overview-ico">🧾</span>零用金申請<span class="overview-arrow">›</span></button>
     </div>
   </section>
 </main>
@@ -499,6 +496,6 @@
   </div>
 </div>
 
-<script src="app.js?v=93"></script>
+<script src="app.js?v=94"></script>
 </body>
 </html>

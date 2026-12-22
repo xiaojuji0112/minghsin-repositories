@@ -1117,6 +1117,7 @@ let editingFundId = null;
 const FUND_STATUS = ["待請領", "已請領未放款", "已放款"];
 function renderFund() {
   $("fundNavBtn").classList.toggle("hidden", !isAdmin());
+  const ofr = $("overviewFundRow"); if (ofr) ofr.classList.toggle("hidden", !isAdmin());
   $("fundNavBtn").classList.toggle("active", currentSection === "fund");
   const list = state.fund_claims || [];
   const fund = Number(state.petty_fund || 0);
@@ -1222,6 +1223,8 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
+document.querySelectorAll("[data-overview-go]").forEach((btn) =>
+  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); }));
 $("adminBtn").addEventListener("click", () => {
   if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");

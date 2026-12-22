@@ -643,14 +643,19 @@ function renderBoard() {
     }));
 }
 
+const sendingComments = new Set();
 async function sendComment(annId) {
+  if (sendingComments.has(annId)) return;
   const input = document.querySelector(`[data-comment-input="${annId}"]`);
   const text = input.value.trim();
   if (!text) return;
+  sendingComments.add(annId);
+  input.value = "";
   try {
     await api(`/api/announcements/${annId}/comments`, { method: "POST", body: JSON.stringify({ body: text }) });
     await loadState();
   } catch (e) { alert(e.message); }
+  sendingComments.delete(annId);
 }
 function editAnn(id) {
   const a = (state.announcements || []).find((x) => x.id === id);

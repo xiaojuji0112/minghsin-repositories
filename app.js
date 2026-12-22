@@ -1508,7 +1508,6 @@ $("assetSaveBtn").addEventListener("click", async () => {
   const payload = { category: $("assetCategory").value, name: $("assetName").value.trim(),
     brand: $("assetBrand").value.trim(), model: $("assetModel").value.trim(),
     spec: $("assetSpec").value.trim(), photos: assetPhotoData, note: $("assetNote").value.trim() };
-  if (!payload.name) return setStatus("assetSheetStatus", "請填品項名稱", "error");
   try {
     if (editingAssetItemId) {
       await api(`/api/asset-items/${editingAssetItemId}`, { method: "PUT", body: JSON.stringify(payload) });

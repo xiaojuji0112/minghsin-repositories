@@ -134,7 +134,7 @@ async function state(db, me = null) {
   const assetItems = me ? (await db.prepare(
     "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
   const assetUnits = me ? (await db.prepare(
-    "SELECT id, item_id, code, price, purchase_date, site, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
+    "SELECT id, item_id, code, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
   const assetLogs = me ? (await db.prepare(
     "SELECT id, unit_id, type, reason, photo, cost, date, author, created_at FROM asset_logs ORDER BY id DESC LIMIT 500").all()).results : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
@@ -705,7 +705,6 @@ export default {
         const body = await req.json().catch(() => ({}));
         const category = cleanText(body.category, 40), name = cleanText(body.name, 80);
         const qty = Math.min(200, Math.max(1, Math.round(Number(body.qty) || 1)));
-        if (!category || !name) return err("請填分類與品項名稱");
         const dup = await db.prepare("SELECT id FROM asset_items WHERE category=? AND name=? AND brand=? AND model=?")
           .bind(category, name, cleanText(body.brand, 60), cleanText(body.model, 60)).first();
         let itemId;
@@ -726,10 +725,8 @@ export default {
           seq++;
           const code = `AST-${year}-${String(seq).padStart(4, "0")}`;
           codes.push(code);
-          await db.prepare("INSERT INTO asset_units(item_id,code,price,purchase_date,site,keeper,status,note) VALUES(?,?,?,?,?,?,?,?)")
-            .bind(itemId, code, Math.max(0, Math.round(Number(body.price) || 0)),
-              validDate(body.purchase_date) ? body.purchase_date : "", cleanText(body.site, 60),
-              cleanText(body.keeper, 40), "正常使用", cleanText(body.note, 300)).run();
+          await db.prepare("INSERT INTO asset_units(item_id,code,keeper,status,note) VALUES(?,?,?,?,?)")
+            .bind(itemId, code, cleanText(body.keeper, 40), "正常使用", cleanText(body.note, 300)).run();
         }
         await audit(db, me.username, "新增資產", category, `${name} x${qty} ${codes[0]}~${codes[codes.length-1]}`);
         return json({ ok: true, item_id: itemId, codes });
@@ -749,7 +746,6 @@ export default {
         }
         const body = await req.json().catch(() => ({}));
         const name = cleanText(body.name, 80);
-        if (!name) return err("請填品項名稱");
         await db.prepare("UPDATE asset_items SET category=?, name=?, brand=?, model=?, spec=?, photos=?, note=? WHERE id=?")
           .bind(cleanText(body.category, 40) || old.category, name, cleanText(body.brand, 60),
             cleanText(body.model, 60), cleanText(body.spec, 120), validPhotos(body.photos),
@@ -770,10 +766,8 @@ export default {
         }
         const body = await req.json().catch(() => ({}));
         const status = ASSET_STATUS.includes(body.status) ? body.status : old.status;
-        await db.prepare("UPDATE asset_units SET price=?, purchase_date=?, site=?, keeper=?, status=?, note=? WHERE id=?")
-          .bind(Math.max(0, Math.round(Number(body.price) || 0)),
-            validDate(body.purchase_date) ? body.purchase_date : "", cleanText(body.site, 60),
-            cleanText(body.keeper, 40), status, cleanText(body.note, 300), Number(assetUnitMatch[1])).run();
+        await db.prepare("UPDATE asset_units SET keeper=?, status=?, note=? WHERE id=?")
+          .bind(cleanText(body.keeper, 40), status, cleanText(body.note, 300), Number(assetUnitMatch[1])).run();
         if (status !== old.status || cleanText(body.log_reason, 300)) {
           const photo = typeof body.log_photo === "string" && body.log_photo.startsWith("data:image/") && body.log_photo.length <= 400000 ? body.log_photo : "";
           await db.prepare("INSERT INTO asset_logs(unit_id,type,reason,photo,cost,date,author) VALUES(?,?,?,?,?,?,?)")

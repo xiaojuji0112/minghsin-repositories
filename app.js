@@ -1416,7 +1416,7 @@ function renderAssetUnits() {
   const us = unitsOf(item.id);
   $("assetUnitList").innerHTML = us.length ? us.map(u => `
     <button type="button" class="overview-row" data-asset-unit="${u.id}">
-      <span>${esc(u.code)}<span class="d-note asset-unit-sub">${esc(u.keeper || "")}${u.site ? " · " + esc(u.site) : ""}</span></span>
+      <span>${esc(u.code)}<span class="d-note asset-unit-sub">${esc(u.keeper || "")}</span></span>
       <span class="count-badge asset-status-${u.status}">${esc(u.status)}</span>
       <span class="overview-arrow">›</span></button>`).join("")
     : `<div class="overview-row">沒有設備</div>`;
@@ -1440,10 +1440,7 @@ function renderAssetDetail() {
         <div class="detail-row"><span>資產編號</span><b>${esc(u.code)}</b></div>
         <div class="detail-row"><span>品牌／型號</span><b>${esc(item.brand || "—")}${item.model ? " · " + esc(item.model) : ""}</b></div>
         <div class="detail-row"><span>規格</span><b>${esc(item.spec || "—")}</b></div>
-        <div class="detail-row"><span>採購日期</span><b>${esc(u.purchase_date || "—")}</b></div>
-        <div class="detail-row"><span>採購金額</span><b>$${Number(u.price || 0).toLocaleString()}</b></div>
         <div class="detail-row"><span>目前狀態</span><b>${esc(u.status)}</b></div>
-        <div class="detail-row"><span>所屬工地</span><b>${esc(u.site || "—")}</b></div>
         <div class="detail-row"><span>保管人</span><b>${esc(u.keeper || "—")}</b></div>
         <div class="detail-row"><span>備註</span><b>${esc(u.note || item.note || "—")}</b></div>
       </div>
@@ -1486,8 +1483,7 @@ function openAssetSheet(item) {
   $("assetSpec").value = item ? (item.spec || "") : "";
   $("assetQtyField").classList.toggle("hidden", !!item);
   $("assetQty").value = 1;
-  $("assetPrice").value = ""; $("assetPurchaseDate").value = "";
-  $("assetSite").value = ""; $("assetKeeper").value = "";
+$("assetKeeper").value = "";
   $("assetNote").value = item ? (item.note || "") : "";
   $("assetPhotos").value = "";
   renderAssetPhotoPreview();
@@ -1518,8 +1514,7 @@ $("assetSaveBtn").addEventListener("click", async () => {
       await api(`/api/asset-items/${editingAssetItemId}`, { method: "PUT", body: JSON.stringify(payload) });
     } else {
       Object.assign(payload, { qty: Number($("assetQty").value) || 1,
-        price: Number($("assetPrice").value) || 0, purchase_date: $("assetPurchaseDate").value,
-        site: $("assetSite").value.trim(), keeper: $("assetKeeper").value.trim() });
+        keeper: $("assetKeeper").value.trim() });
       await api("/api/asset-items", { method: "POST", body: JSON.stringify(payload) });
     }
     $("assetSheet").classList.add("hidden");
@@ -1533,9 +1528,6 @@ function openAssetUnitSheet(u) {
   $("assetUnitStatus").value = u.status;
   $("assetLogReason").value = ""; $("assetLogPhoto").value = "";
   $("assetLogDate").value = isoDate(new Date()); $("assetLogCost").value = "";
-  $("assetUnitPrice").value = u.price || "";
-  $("assetUnitPurchaseDate").value = u.purchase_date || "";
-  $("assetUnitSite").value = u.site || "";
   $("assetUnitKeeper").value = u.keeper || "";
   $("assetUnitNote").value = u.note || "";
   $("assetUnitSheet").classList.remove("hidden");
@@ -1548,9 +1540,7 @@ $("assetUnitSaveBtn").addEventListener("click", async () => {
       status: $("assetUnitStatus").value, log_reason: $("assetLogReason").value.trim(),
       log_photo: photoFile ? await compressPhoto(photoFile) : "",
       log_date: $("assetLogDate").value, log_cost: Number($("assetLogCost").value) || 0,
-      price: Number($("assetUnitPrice").value) || 0,
-      purchase_date: $("assetUnitPurchaseDate").value,
-      site: $("assetUnitSite").value.trim(), keeper: $("assetUnitKeeper").value.trim(),
+      keeper: $("assetUnitKeeper").value.trim(),
       note: $("assetUnitNote").value.trim() }) });
     $("assetUnitSheet").classList.add("hidden");
     await loadState(); renderAssets(); renderAssetDetail();

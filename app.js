@@ -1329,11 +1329,14 @@ function exportFund() {
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
-<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5"/>
-<cols><col min="1" max="1" width="15"/><col min="2" max="2" width="46"/><col min="3" max="3" width="15"/><col min="4" max="4" width="12"/><col min="5" max="5" width="15"/><col min="6" max="6" width="9"/></cols>
+<dimension ref="A1:F${tr + 3}"/>
+<sheetViews><sheetView workbookViewId="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>
+<sheetFormatPr baseColWidth="8" defaultRowHeight="15"/>
+<cols><col min="1" max="1" width="15" customWidth="1"/><col min="2" max="2" width="46" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="9" customWidth="1"/></cols>
 <sheetData>${rowsXml.join("")}</sheetData>
 <mergeCells count="4"><mergeCell ref="B1:F1"/><mergeCell ref="A2:E2"/><mergeCell ref="D${tr + 1}:F${tr + 1}"/><mergeCell ref="E${tr + 2}:F${tr + 2}"/></mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">

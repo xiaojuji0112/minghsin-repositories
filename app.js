@@ -1187,11 +1187,11 @@ function renderFund() {
   $("fundAdminBar").classList.toggle("hidden", !isAdmin());
   if (isAdmin() && document.activeElement !== $("fundAmount")) $("fundAmount").value = fund || "";
   if (isAdmin() && document.activeElement !== $("fundLastMonth")) $("fundLastMonth").value = Number(state.last_month_claim || 0) || "";
-  const extraMonths = JSON.parse(localStorage.getItem("mm_fund_months") || "[]");
-  const months = [...new Set([...list.map((c) => c.claim_month || c.date.slice(0, 7)), ...extraMonths])].sort().reverse();
+  const extraMonths = [...(state.fund_months || []), ...JSON.parse(localStorage.getItem("mm_fund_months") || "[]")]
+    .filter((m) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m));
   const curMonth = isoDate(new Date()).slice(0, 7);
-  if (!months.includes(curMonth)) months.unshift(curMonth);
-  if (!fundMonth) fundMonth = months[0];
+  const months = [...new Set([...list.map((c) => c.claim_month || c.date.slice(0, 7)), ...extraMonths, curMonth])].sort().reverse();
+  if (!fundMonth) fundMonth = curMonth;
   const rocLabel = (m) => `${Number(m.slice(0, 4)) - 1911}年${Number(m.slice(5))}月`;
   $("fundMonths").innerHTML = months.map((m) =>
     `<button type="button" class="board-cat${m === fundMonth ? " active" : ""}" data-fund-month="${m}">${rocLabel(m)}</button>`).join("") +
@@ -1199,7 +1199,7 @@ function renderFund() {
     `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${rocLabel(fundMonth)}合計 $${fmt(list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
   document.querySelectorAll("[data-fund-month]").forEach((el) =>
     el.addEventListener("click", () => { fundMonth = el.dataset.fundMonth; fundSelected.clear(); renderFund(); }));
-  $("fundAddMonth").addEventListener("click", () => {
+  $("fundAddMonth").addEventListener("click", async () => {
     const cur = new Date();
     const def = `${cur.getFullYear() - 1911}年${cur.getMonth() + 1}月`;
     const input = prompt("新增月份（民國年，例如 116年1月）", def);
@@ -1211,7 +1211,8 @@ function renderFund() {
     if (!extra.includes(ym)) { extra.push(ym); localStorage.setItem("mm_fund_months", JSON.stringify(extra)); }
     fundMonth = ym;
     fundSelected.clear();
-    renderFund();
+    try { await api("/api/fund-months", { method: "POST", body: JSON.stringify({ claim_month: ym }) }); await loadState(); }
+    catch (e) { renderFund(); }
   });
   const view = list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth);
   const selTotal = view.filter((c) => fundSelected.has(c.id)).reduce((s2, c) => s2 + c.amount, 0);
@@ -1240,13 +1241,18 @@ function renderFund() {
       }));
     $("fundBatchMove").addEventListener("click", async () => {
       if (!fundSelected.size) { alert("請先勾選項目"); return; }
-      const m = prompt("移到哪個月份？格式 2027-01", fundMonth === "all" ? isoDate(new Date()).slice(0, 7) : fundMonth);
-      if (!m) return;
-      if (!/^\d{4}-\d{2}$/.test(m.trim())) { alert("格式要像 2027-01"); return; }
+      const curYm = fundMonth === "all" ? isoDate(new Date()).slice(0, 7) : fundMonth;
+      const input = prompt("移到哪個月份？（民國年，例如 116年1月）", rocLabel(curYm));
+      if (!input) return;
+      const roc = input.trim().match(/^(\d{2,3})\s*年\s*(\d{1,2})\s*月?$/);
+      const west = input.trim().match(/^(\d{4})-(\d{1,2})$/);
+      const mm = roc ? Number(roc[2]) : west ? Number(west[2]) : 0;
+      if ((!roc && !west) || mm < 1 || mm > 12) { alert("格式要像 116年1月"); return; }
+      const ym = `${roc ? Number(roc[1]) + 1911 : Number(west[1])}-${String(mm).padStart(2, "0")}`;
       try {
-        await api("/api/fund-batch", { method: "POST", body: JSON.stringify({ ids: [...fundSelected], claim_month: m.trim() }) });
+        await api("/api/fund-batch", { method: "POST", body: JSON.stringify({ ids: [...fundSelected], claim_month: ym }) });
         fundSelected.clear();
-        fundMonth = m.trim();
+        fundMonth = ym;
         await loadState();
       } catch (e) { alert(e.message); }
     });
@@ -1289,21 +1295,24 @@ function renderFund() {
 }
 
 function exportFund() {
-  const list = [...(state.fund_claims || [])]
+  const all = state.fund_claims || [];
+  const list = [...all]
     .filter((c) => !fundMonth || fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const fund = Number(state.petty_fund || 0);
-  const spent = list.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
-  const unpaid = list.filter((c) => c.status === 1).reduce((s, c) => s + c.amount, 0);
+  const spent = all.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
   const escCsv = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+  const monthLabel = fundMonth && fundMonth !== "all" ? `${Number(fundMonth.slice(0, 4)) - 1911}年${Number(fundMonth.slice(5))}月` : "";
   const rows = [["零用金申請表"], [],
+    ["所屬月份", monthLabel],
     ["目前實際剩餘金額", fund - spent],
     ["上月請領金額", Number(state.last_month_claim || 0)],
-    ["明細合計（未放款）", spent], [],
+    ["明細合計（未放款，全部月份）", spent],
+    ["本月明細合計", list.reduce((s, c) => s + c.amount, 0)], [],
     ["日期", "明細", "憑證號碼", "金額", "證明", "狀態"]];
   for (const c of list)
     rows.push([c.date, c.detail, c.voucher || "", c.amount, c.proof ? "已給" : "未給", FUND_STATUS[c.status]]);
-  rows.push([], ["未放款合計", list.reduce((s, c) => s + c.amount, 0)]);
+  rows.push([], ["本月合計", list.reduce((s, c) => s + c.amount, 0)]);
   const csv = "\uFEFF" + rows.map((r) => r.map(escCsv).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));

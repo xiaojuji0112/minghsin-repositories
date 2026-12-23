@@ -91,6 +91,9 @@ function validDate(s) {
 function validAmount(n) {
   return Number.isInteger(n) && n !== 0 && Math.abs(n) <= 1000000;
 }
+function validClaimMonth(v) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(v || "") ? v : null;
+}
 function cleanText(s, max) {
   return String(s ?? "").trim().slice(0, max);
 }
@@ -141,7 +144,11 @@ async function state(db, me = null) {
     "SELECT username FROM accounts WHERE username <> 'admin' ORDER BY id").all()).results.map((r) => r.username) : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
   const lastMonthClaim = me && me.role === "admin" ? Number(await getSetting(db, "last_month_claim") || 0) : 0;
-  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, asset_items: assetItems, asset_units: assetUnits, asset_logs: assetLogs, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, account_names: accountNames, me };
+  let fundMonths = [];
+  if (me && me.role === "admin") {
+    try { fundMonths = JSON.parse(await getSetting(db, "fund_months") || "[]").filter((m) => validClaimMonth(m)); } catch (e) { fundMonths = []; }
+  }
+  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, asset_items: assetItems, asset_units: assetUnits, asset_logs: assetLogs, petty_fund: pettyFund, last_month_claim: lastMonthClaim, fund_months: fundMonths, audit_log: auditLog, setup_required: setupRequired, account_names: accountNames, me };
 }
 
 export default {
@@ -611,7 +618,6 @@ export default {
       if (todoStatusMatch && req.method === "PUT") {
         const body = await req.json().catch(() => ({}));
         const status = Number(body.status);
-        const moveMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : null;
         if (![0, 1, 2].includes(status)) return err("狀態不正確");
         const who = isAdminUser && body.username ? cleanText(body.username, 30) : me.username;
         const r = await db.prepare("UPDATE todo_assignees SET status=? WHERE todo_id=? AND username=?")
@@ -664,13 +670,23 @@ export default {
         await audit(db, me.username, "設定零用金實際剩餘", "", String(amount));
         return json({ ok: true });
       }
+      if (path === "/api/fund-months" && req.method === "POST") {
+        if (!isAdminUser) return adminOnly();
+        const body = await req.json().catch(() => ({}));
+        const ym = validClaimMonth(body.claim_month);
+        if (!ym) return err("月份格式不正確");
+        let months = [];
+        try { months = JSON.parse(await getSetting(db, "fund_months") || "[]").filter((m) => validClaimMonth(m)); } catch (e) { months = []; }
+        if (!months.includes(ym)) { months.push(ym); await setSetting(db, "fund_months", JSON.stringify(months.slice(-60))); }
+        return json({ ok: true, fund_months: months });
+      }
       if (path === "/api/fund-import" && req.method === "POST") {
         if (!isAdminUser) return adminOnly();
         const body = await req.json().catch(() => ({}));
         const ids = Array.isArray(body.claim_ids)
           ? [...new Set(body.claim_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 100) : [];
         if (!ids.length) return err("請至少選一筆");
-        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : new Date().toISOString().slice(0, 7);
+        const claimMonth = validClaimMonth(body.claim_month) || new Date().toISOString().slice(0, 7);
         let added = 0;
         for (const id of ids) {
           const c = await db.prepare(
@@ -692,7 +708,7 @@ export default {
         if (!isAdminUser) return adminOnly();
         const body = await req.json().catch(() => ({}));
         const status = Number(body.status);
-        const moveMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : null;
+        const moveMonth = validClaimMonth(body.claim_month);
         const ids = Array.isArray(body.ids)
           ? [...new Set(body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500) : [];
         if ((!moveMonth && ![0, 1, 2].includes(status)) || !ids.length) return err("請選項目與狀態");
@@ -714,7 +730,7 @@ export default {
         const status = [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0;
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
         const voucher = cleanText(body.voucher, 50);
-        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : body.date.slice(0, 7);
+        const claimMonth = validClaimMonth(body.claim_month) || body.date.slice(0, 7);
         const r = await db.prepare("INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,claim_month) VALUES(?,?,?,?,?,?,?,?,?)")
           .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, me.username, voucher, claimMonth).run();
         await audit(db, me.username, "新增零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);
@@ -736,7 +752,7 @@ export default {
         const amount = Math.round(Number(body.amount));
         const status = [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0;
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
-        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : body.date.slice(0, 7);
+        const claimMonth = validClaimMonth(body.claim_month) || body.date.slice(0, 7);
         await db.prepare("UPDATE fund_claims SET date=?, person=?, detail=?, amount=?, proof=?, status=?, voucher=?, claim_month=? WHERE id=?")
           .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, cleanText(body.voucher, 50), claimMonth, Number(fundMatch[1])).run();
         await audit(db, me.username, "修改零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);

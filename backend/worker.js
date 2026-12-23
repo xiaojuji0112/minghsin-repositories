@@ -130,7 +130,7 @@ async function state(db, me = null) {
   const todoAssignees = me ? (await db.prepare(
     "SELECT todo_id, username, status FROM todo_assignees ORDER BY todo_id, username").all()).results : [];
   const fundClaims = me && me.role === "admin" ? (await db.prepare(
-    "SELECT id, date, person, detail, amount, proof, status, author, voucher, source_claim_id FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
+    "SELECT id, date, person, detail, amount, proof, status, author, voucher, source_claim_id, claim_month FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
   const assetItems = me ? (await db.prepare(
     "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
   const assetUnits = me ? (await db.prepare(
@@ -611,6 +611,7 @@ export default {
       if (todoStatusMatch && req.method === "PUT") {
         const body = await req.json().catch(() => ({}));
         const status = Number(body.status);
+        const moveMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : null;
         if (![0, 1, 2].includes(status)) return err("狀態不正確");
         const who = isAdminUser && body.username ? cleanText(body.username, 30) : me.username;
         const r = await db.prepare("UPDATE todo_assignees SET status=? WHERE todo_id=? AND username=?")
@@ -669,6 +670,7 @@ export default {
         const ids = Array.isArray(body.claim_ids)
           ? [...new Set(body.claim_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 100) : [];
         if (!ids.length) return err("請至少選一筆");
+        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : new Date().toISOString().slice(0, 7);
         let added = 0;
         for (const id of ids) {
           const c = await db.prepare(
@@ -679,8 +681,8 @@ export default {
           const dup = await db.prepare("SELECT id FROM fund_claims WHERE source_claim_id=?").bind(id).first();
           if (dup) continue;
           await db.prepare(
-            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id) VALUES(?,?,?,?,?,0,?,?,?)")
-            .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id).run();
+            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id,claim_month) VALUES(?,?,?,?,?,0,?,?,?,?)")
+            .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id, claimMonth).run();
           added++;
         }
         await audit(db, me.username, "匯入零用金請款", "", `共 ${added} 筆`);
@@ -690,15 +692,18 @@ export default {
         if (!isAdminUser) return adminOnly();
         const body = await req.json().catch(() => ({}));
         const status = Number(body.status);
+        const moveMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : null;
         const ids = Array.isArray(body.ids)
           ? [...new Set(body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500) : [];
-        if (![0, 1, 2].includes(status) || !ids.length) return err("請選項目與狀態");
+        if ((!moveMonth && ![0, 1, 2].includes(status)) || !ids.length) return err("請選項目與狀態");
         let changed = 0;
         for (const id of ids) {
-          const r = await db.prepare("UPDATE fund_claims SET status=? WHERE id=?").bind(status, id).run();
+          const r = moveMonth
+            ? await db.prepare("UPDATE fund_claims SET claim_month=? WHERE id=?").bind(moveMonth, id).run()
+            : await db.prepare("UPDATE fund_claims SET status=? WHERE id=?").bind(status, id).run();
           changed += r.meta.changes || 0;
         }
-        await audit(db, me.username, "批量改零用金狀態", "", `${changed} 筆 → ${["待請領", "已請領未放款", "已放款"][status]}`);
+        await audit(db, me.username, "批量改零用金狀態", "", moveMonth ? `${changed} 筆 → ${moveMonth}` : `${changed} 筆 → ${["待請領", "已請領未放款", "已放款"][status]}`);
         return json({ ok: true, changed });
       }
       if (path === "/api/fund-claims" && req.method === "POST") {
@@ -709,8 +714,9 @@ export default {
         const status = [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0;
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
         const voucher = cleanText(body.voucher, 50);
-        const r = await db.prepare("INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher) VALUES(?,?,?,?,?,?,?,?)")
-          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, me.username, voucher).run();
+        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : body.date.slice(0, 7);
+        const r = await db.prepare("INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,claim_month) VALUES(?,?,?,?,?,?,?,?,?)")
+          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, me.username, voucher, claimMonth).run();
         await audit(db, me.username, "新增零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);
         return json({ ok: true, id: r.meta.last_row_id });
       }
@@ -730,8 +736,9 @@ export default {
         const amount = Math.round(Number(body.amount));
         const status = [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0;
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
-        await db.prepare("UPDATE fund_claims SET date=?, person=?, detail=?, amount=?, proof=?, status=?, voucher=? WHERE id=?")
-          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, cleanText(body.voucher, 50), Number(fundMatch[1])).run();
+        const claimMonth = /^\d{4}-\d{2}$/.test(body.claim_month || "") ? body.claim_month : body.date.slice(0, 7);
+        await db.prepare("UPDATE fund_claims SET date=?, person=?, detail=?, amount=?, proof=?, status=?, voucher=?, claim_month=? WHERE id=?")
+          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, cleanText(body.voucher, 50), claimMonth, Number(fundMatch[1])).run();
         await audit(db, me.username, "修改零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);
         return json({ ok: true });
       }

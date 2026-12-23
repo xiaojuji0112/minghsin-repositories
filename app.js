@@ -1187,17 +1187,16 @@ function renderFund() {
   $("fundAdminBar").classList.toggle("hidden", !isAdmin());
   if (isAdmin() && document.activeElement !== $("fundAmount")) $("fundAmount").value = fund || "";
   if (isAdmin() && document.activeElement !== $("fundLastMonth")) $("fundLastMonth").value = Number(state.last_month_claim || 0) || "";
-  const months = [...new Set(list.map((c) => c.date.slice(0, 7)))].sort().reverse();
+  const months = [...new Set(list.map((c) => c.claim_month || c.date.slice(0, 7)))].sort().reverse();
   const curMonth = isoDate(new Date()).slice(0, 7);
   if (!months.includes(curMonth)) months.unshift(curMonth);
   if (!fundMonth) fundMonth = months[0];
   $("fundMonths").innerHTML = months.map((m) =>
     `<button type="button" class="board-cat${m === fundMonth ? " active" : ""}" data-fund-month="${m}">${Number(m.slice(5))} 月</button>`).join("") +
-    `<button type="button" class="board-cat${fundMonth === "all" ? " active" : ""}" data-fund-month="all">全部</button>` +
-    `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${fundMonth === "all" ? "全部" : Number(fundMonth.slice(5)) + " 月"}合計 $${fmt(list.filter((c) => fundMonth === "all" || c.date.startsWith(fundMonth)).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
+    `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${fundMonth === "all" ? "全部" : Number(fundMonth.slice(5)) + " 月"}合計 $${fmt(list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
   document.querySelectorAll("[data-fund-month]").forEach((el) =>
     el.addEventListener("click", () => { fundMonth = el.dataset.fundMonth; fundSelected.clear(); renderFund(); }));
-  const view = list.filter((c) => fundMonth === "all" || c.date.startsWith(fundMonth));
+  const view = list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth);
   const selTotal = view.filter((c) => fundSelected.has(c.id)).reduce((s2, c) => s2 + c.amount, 0);
   $("fundBatchBar").className = fundBatchMode ? "fund-batch-bar" : "hidden";
   $("fundBatchBar").innerHTML = fundBatchMode ?
@@ -1206,6 +1205,7 @@ function renderFund() {
        <button type="button" class="mini-btn" data-fund-batch-status="1">改已請領未放款</button>
        <button type="button" class="mini-btn" data-fund-batch-status="2">改已放款</button>
        <button type="button" class="mini-btn" data-fund-batch-status="0">改待請領</button>
+       <button type="button" class="mini-btn" id="fundBatchMove">移到月份</button>
        <button type="button" class="mini-btn" id="fundBatchAll">全選</button>
        <button type="button" class="mini-btn" id="fundBatchDone">完成</button>
      </span>` : "";
@@ -1221,6 +1221,18 @@ function renderFund() {
           await loadState();
         } catch (e) { alert(e.message); }
       }));
+    $("fundBatchMove").addEventListener("click", async () => {
+      if (!fundSelected.size) { alert("請先勾選項目"); return; }
+      const m = prompt("移到哪個月份？格式 2027-01", fundMonth === "all" ? isoDate(new Date()).slice(0, 7) : fundMonth);
+      if (!m) return;
+      if (!/^\d{4}-\d{2}$/.test(m.trim())) { alert("格式要像 2027-01"); return; }
+      try {
+        await api("/api/fund-batch", { method: "POST", body: JSON.stringify({ ids: [...fundSelected], claim_month: m.trim() }) });
+        fundSelected.clear();
+        fundMonth = m.trim();
+        await loadState();
+      } catch (e) { alert(e.message); }
+    });
     $("fundBatchAll").addEventListener("click", () => {
       const allSel = view.every((c) => fundSelected.has(c.id));
       view.forEach((c) => allSel ? fundSelected.delete(c.id) : fundSelected.add(c.id));
@@ -1261,7 +1273,7 @@ function renderFund() {
 
 function exportFund() {
   const list = [...(state.fund_claims || [])]
-    .filter((c) => !fundMonth || fundMonth === "all" || c.date.startsWith(fundMonth))
+    .filter((c) => !fundMonth || fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const fund = Number(state.petty_fund || 0);
   const spent = list.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
@@ -1292,13 +1304,14 @@ function openFundForm(c) {
   $("fundVoucher").value = c ? (c.voucher || "") : "";
   $("fundProof").checked = c ? !!c.proof : false;
   $("fundClaimStatus").value = c ? String(c.status) : "0";
+  $("fundClaimMonth").value = c ? (c.claim_month || c.date.slice(0, 7)) : (fundMonth && fundMonth !== "all" ? fundMonth : isoDate(new Date()).slice(0, 7));
   setStatus("fundFormStatus", "");
   $("fundSheet").classList.remove("hidden");
 }
 async function submitFund() {
   const body = { date: $("fundDate").value, person: "",
     detail: $("fundDetail").value.trim(), amount: Number($("fundClaimAmount").value),
-    voucher: $("fundVoucher").value.trim(), proof: $("fundProof").checked, status: Number($("fundClaimStatus").value) };
+    voucher: $("fundVoucher").value.trim(), proof: $("fundProof").checked, status: Number($("fundClaimStatus").value), claim_month: $("fundClaimMonth").value };
   if (!body.date || !body.detail || !body.amount)
     { setStatus("fundFormStatus", "請填日期、明細與金額", "error"); return; }
   $("fundSubmit").disabled = true;
@@ -1914,7 +1927,7 @@ $("fundImportSubmit").addEventListener("click", async () => {
   if (!ids.length) return;
   fundImporting = true;
   try {
-    const r = await api("/api/fund-import", { method: "POST", body: JSON.stringify({ claim_ids: ids }) });
+    const r = await api("/api/fund-import", { method: "POST", body: JSON.stringify({ claim_ids: ids, claim_month: fundMonth && fundMonth !== "all" ? fundMonth : isoDate(new Date()).slice(0, 7) }) });
     $("fundImportSheet").classList.add("hidden");
     await loadState();
     alert(`已加入 ${r.added} 筆到零用金表單`);

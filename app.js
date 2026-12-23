@@ -600,6 +600,13 @@ function resetAnnForm() {
 
 let boardCat = "全部";
 function annDate(a) { return String(a.created_at || "").slice(5, 16).replace("T", " "); }
+function commentTime(c) {
+  const t = Date.parse(String(c.created_at || "").replace(" ", "T") + "Z");
+  if (isNaN(t)) return "";
+  const d = new Date(t + 8 * 3600000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
 function renderBoard() {
   $("annOpenBtn").classList.toggle("hidden", !me());
   const cats = ["全部", "一般公告", "工地通知", "安全宣導", "活動訊息"];
@@ -624,7 +631,7 @@ function renderBoard() {
         <button type="button" data-ann-edit="${a.id}">修改</button>
         <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
       <div class="ann-comments">
-        ${comments.map((c) => `<div class="ann-comment"><b>${esc(c.author)}</b>：${esc(c.body)}
+        ${comments.map((c) => `<div class="ann-comment"><b>${esc(c.author)}</b> <span class="ann-comment-time">${commentTime(c)}</span>：${esc(c.body)}
           ${(isAdmin() || (me() && c.author === me().username))
             ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</div>`).join("")}
         ${me() ? `<div class="ann-comment-form">

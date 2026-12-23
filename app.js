@@ -961,9 +961,15 @@ function resetCalForm() {
   $("calCancel").classList.add("hidden");
   $("calDelete").classList.add("hidden");
   $("calTitle").value = ""; $("calTime").value = ""; $("calCategory").value = "施工";
+  fillCalPeople([]);
   setStatus("calStatus", "");
 }
 
+function eventPeople(e) { try { return JSON.parse(e.people || "[]"); } catch { return []; } }
+function fillCalPeople(selected) {
+  $("calPeople").innerHTML = (state.people || []).map((p) =>
+    `<label><input type="checkbox" value="${esc(p.name)}" ${selected.includes(p.name) ? "checked" : ""}>${esc(p.name)}</label>`).join("");
+}
 function renderCalendar() {
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   $("calLabel").textContent = `${y} 年 ${m + 1} 月`;
@@ -1030,6 +1036,7 @@ function editEvent(id) {
   $("calDelete").classList.remove("hidden");
   $("calDate").value = e.date; $("calTitle").value = e.title; $("calTime").value = /^\d{2}:\d{2}$/.test(e.note||"") ? e.note : "";
   $("calCategory").value = e.category || "施工";
+  fillCalPeople(eventPeople(e));
   $("calSheet").classList.remove("hidden");
   setStatus("calStatus", "");
 }
@@ -1037,7 +1044,8 @@ function editEvent(id) {
 async function submitEvent() {
   const date = $("calDate").value, title = $("calTitle").value.trim();
   if (!date || !title) { setStatus("calStatus", "請選日期並輸入行程", "error"); return; }
-  const body = { date, title, note: $("calTime").value, category: $("calCategory").value };
+  const people = [...document.querySelectorAll("#calPeople input:checked")].map((i) => i.value);
+  const body = { date, title, note: $("calTime").value, category: $("calCategory").value, people };
   $("calSubmit").disabled = true;
   try {
     if (editingEventId)
@@ -1270,6 +1278,12 @@ function notifyItems() {
       who: unreplied.map((a) => a.username).join("、"),
       key: t.id + ":" + stage });
   }
+  for (const e of state.events || []) {
+    if (!eventPeople(e).includes(me().username)) continue;
+    if (e.date < isoDate(new Date())) continue;
+    items.push({ event: e, days: 99, group: "行程標記",
+      key: "ev:" + e.id + ":" + e.date + ":" + e.title });
+  }
   return items.sort((a, b) => a.days - b.days);
 }
 function notifyReadSet() {
@@ -1290,9 +1304,25 @@ function renderNotify() {
         <div class="n-meta">期限 ${i.todo.due.slice(5).replace("-", "/")}${i.days < 0 ? `・已逾期 ${-i.days} 天` : i.days === 0 ? "・今天到期" : `・剩 ${i.days} 天`}・未回覆：${esc(i.who)}</div>
       </div>`).join("");
   };
+  const evGroup = (() => {
+    const g = items.filter((i) => i.group === "行程標記");
+    if (!g.length) return "";
+    return `<div class="notify-group">行程標記（${g.length}）</div>` + g.map((i) => {
+      const d = new Date(i.event.date + "T00:00:00");
+      return `<div class="notify-item" data-notify-cal="1">
+        <div class="n-title">你已被標記：${esc(i.event.title)}${read.has(i.key) ? "" : " 🔴"}</div>
+        <div class="n-meta">${d.getMonth() + 1}月${d.getDate()}日${/^\d{2}:\d{2}$/.test(i.event.note || "") ? " " + i.event.note : ""}・${esc(i.event.category || "施工")}・${esc(i.event.author || "")} 標記</div>
+      </div>`;
+    }).join("");
+  })();
   $("notifyBody").innerHTML = items.length
-    ? groupHtml("今天逾期") + groupHtml("即將逾期")
+    ? groupHtml("今天逾期") + groupHtml("即將逾期") + evGroup
     : `<div class="empty">目前沒有待辦通知</div>`;
+  document.querySelectorAll("[data-notify-cal]").forEach((el) =>
+    el.addEventListener("click", () => {
+      $("notifySheet").classList.add("hidden");
+      currentSection = "calendar"; showView();
+    }));
   document.querySelectorAll("[data-notify-go]").forEach((el) =>
     el.addEventListener("click", () => {
       $("notifySheet").classList.add("hidden");

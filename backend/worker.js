@@ -122,7 +122,7 @@ async function state(db, me = null) {
     "SELECT id, name, phone, title, note, category, person, landline FROM contacts ORDER BY category, sort, id").all()).results : [];
   const setupRequired = !(await getSetting(db, "admin_password_hash"));
   const events = me ? (await db.prepare(
-    "SELECT id, date, title, note, category, author FROM events ORDER BY date, id").all()).results : [];
+    "SELECT id, date, title, note, category, author, people FROM events ORDER BY date, id").all()).results : [];
   const auditLog = me && me.role === "admin" ? (await db.prepare(
     "SELECT id, actor, action, target, detail, created_at FROM audit_log ORDER BY id DESC LIMIT 200").all()).results : [];
   const todos = me ? (await db.prepare(
@@ -545,8 +545,9 @@ export default {
         if (!validDate(body.date) || !title) return err("日期或行程名稱不正確");
         const cats = ["施工","材料","會議","其他"];
         const cat = cats.includes(body.category) ? body.category : "施工";
-        const r = await db.prepare("INSERT INTO events(date,title,note,category,author) VALUES(?,?,?,?,?)")
-          .bind(body.date, title, cleanText(body.note, 300), cat, me.username).run();
+        const ppl = JSON.stringify(Array.isArray(body.people) ? body.people.filter((x) => typeof x === "string").slice(0, 30) : []);
+        const r = await db.prepare("INSERT INTO events(date,title,note,category,author,people) VALUES(?,?,?,?,?,?)")
+          .bind(body.date, title, cleanText(body.note, 300), cat, me.username, ppl).run();
         await audit(db, me.username, "新增行程", body.date, title);
         return json({ ok: true, id: r.meta.last_row_id });
       }
@@ -560,8 +561,9 @@ export default {
         if (!old) return err("找不到這個行程", 404);
         const cats = ["施工","材料","會議","其他"];
         const cat = cats.includes(body.category) ? body.category : "施工";
-        await db.prepare("UPDATE events SET date=?, title=?, note=?, category=?, updated_at=datetime('now') WHERE id=?")
-          .bind(body.date, title, cleanText(body.note, 300), cat, Number(eventMatch[1])).run();
+        const ppl = JSON.stringify(Array.isArray(body.people) ? body.people.filter((x) => typeof x === "string").slice(0, 30) : []);
+        await db.prepare("UPDATE events SET date=?, title=?, note=?, category=?, people=?, updated_at=datetime('now') WHERE id=?")
+          .bind(body.date, title, cleanText(body.note, 300), cat, ppl, Number(eventMatch[1])).run();
         await audit(db, me.username, "修改行程", body.date, `${old.title}→${title}`);
         return json({ ok: true });
       }

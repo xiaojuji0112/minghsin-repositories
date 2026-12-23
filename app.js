@@ -979,7 +979,7 @@ function renderCalPeopleChips() {
 }
 function openPeoplePicker() {
   const names = (state.people || []).map((p) => p.name).filter((n) => n !== "獎金");
-  $("peopleList").innerHTML = names.map((n) =>
+  $("peoplePickList").innerHTML = names.map((n) =>
     `<button type="button" class="people-pick${calSelectedPeople.has(n) ? " on" : ""}" data-people-pick="${esc(n)}">${esc(n)}</button>`).join("");
   document.querySelectorAll("[data-people-pick]").forEach((el) =>
     el.addEventListener("click", () => {

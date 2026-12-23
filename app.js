@@ -1251,7 +1251,66 @@ async function submitFund() {
   $("fundSubmit").disabled = false;
 }
 
-function renderAll() { renderHome(); renderMonth(); renderAdmin(); renderClaims(); renderBoard(); renderContacts(); renderCalendar(); renderTodos(); renderAudit(); renderFund(); showView(); }
+
+/* ---------- notifications （工作待辦逾期提醒） ---------- */
+let notifyAutoShown = false;
+function notifyItems() {
+  if (!me()) return [];
+  const today = new Date(isoDate(new Date()) + "T00:00:00");
+  const items = [];
+  for (const t of state.todos || []) {
+    const unreplied = todoAssignees(t.id).filter((a) => a.status === 0 &&
+      (a.username === me().username || isAdmin()));
+    if (!unreplied.length) continue;
+    const days = Math.round((new Date(t.due + "T00:00:00") - today) / 86400000);
+    if (days > 5) continue;
+    const stage = days <= 0 ? "today" : days <= 1 ? "d1" : "d5";
+    items.push({ todo: t, days, stage,
+      group: days <= 0 ? "今天逾期" : "即將逾期",
+      who: unreplied.map((a) => a.username).join("、"),
+      key: t.id + ":" + stage });
+  }
+  return items.sort((a, b) => a.days - b.days);
+}
+function notifyReadSet() {
+  try { return new Set(JSON.parse(localStorage.getItem("mm_notify_read") || "[]")); }
+  catch { return new Set(); }
+}
+function renderNotify() {
+  const items = notifyItems();
+  const read = notifyReadSet();
+  const unread = items.filter((i) => !read.has(i.key));
+  $("notifyDot").classList.toggle("hidden", !unread.length);
+  const groupHtml = (name) => {
+    const g = items.filter((i) => i.group === name);
+    if (!g.length) return "";
+    return `<div class="notify-group${name === "今天逾期" ? " urgent" : ""}">${name}（${g.length}）</div>` +
+      g.map((i) => `<div class="notify-item" data-notify-go="${i.todo.id}">
+        <div class="n-title">${esc(i.todo.title)}${read.has(i.key) ? "" : " 🔴"}</div>
+        <div class="n-meta">期限 ${i.todo.due.slice(5).replace("-", "/")}${i.days < 0 ? `・已逾期 ${-i.days} 天` : i.days === 0 ? "・今天到期" : `・剩 ${i.days} 天`}・未回覆：${esc(i.who)}</div>
+      </div>`).join("");
+  };
+  $("notifyBody").innerHTML = items.length
+    ? groupHtml("今天逾期") + groupHtml("即將逾期")
+    : `<div class="empty">目前沒有待辦通知</div>`;
+  document.querySelectorAll("[data-notify-go]").forEach((el) =>
+    el.addEventListener("click", () => {
+      $("notifySheet").classList.add("hidden");
+      currentSection = "todos"; showView();
+    }));
+  if (unread.length && !notifyAutoShown) {
+    notifyAutoShown = true;
+    $("notifySheet").classList.remove("hidden");
+  }
+}
+function markNotifyRead() {
+  const read = notifyReadSet();
+  notifyItems().forEach((i) => read.add(i.key));
+  localStorage.setItem("mm_notify_read", JSON.stringify([...read]));
+  renderNotify();
+}
+
+function renderAll() { renderHome(); renderMonth(); renderAdmin(); renderClaims(); renderBoard(); renderContacts(); renderCalendar(); renderTodos(); renderAudit(); renderFund(); renderNotify(); showView(); }
 
 /* ---------- wiring ---------- */
 let currentSection = "board";
@@ -1270,6 +1329,8 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => { currentSection = btn.dataset.section; showView(); renderFund(); }));
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
+$("notifyBtn").addEventListener("click", () => { renderNotify(); $("notifySheet").classList.remove("hidden"); });
+$("notifyClose").addEventListener("click", () => { $("notifySheet").classList.add("hidden"); markNotifyRead(); });
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 document.querySelectorAll("[data-overview-go]").forEach((btn) =>
   btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); }));

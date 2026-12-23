@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=142">
+<link rel="stylesheet" href="style.css?v=144">
 </head>
 <body>
 <header class="topbar">
@@ -22,6 +22,7 @@
     </div>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
+    <button id="notifyBtn" class="top-nav-btn notify-btn" type="button">🔔<span id="notifyDot" class="notify-dot hidden"></span></button>
     <button id="overviewBtn" class="top-nav-btn" type="button">功能總覽</button>
     <button id="fundNavBtn" class="top-nav-btn hidden" type="button">零用金</button>
     <button id="adminBtn" class="admin-btn" type="button">登入</button>
@@ -361,6 +362,13 @@
     </div>
   </div>
 </main>
+<div id="notifySheet" class="sheet-backdrop hidden">
+  <div class="sheet">
+    <button id="notifyClose" class="sheet-close" type="button">✕</button>
+    <h2 style="margin-bottom:12px">通知</h2>
+    <div id="notifyBody"></div>
+  </div>
+</div>
 
 <nav class="bottom-nav">
   <button type="button" data-section="meal" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/></svg><span>餐費管理</span></button>
@@ -579,6 +587,6 @@
   </div>
 </div>
 
-<script src="app.js?v=143"></script>
+<script src="app.js?v=144"></script>
 </body>
 </html>

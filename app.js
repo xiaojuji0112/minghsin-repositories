@@ -978,7 +978,7 @@ function renderCalPeopleChips() {
     el.addEventListener("click", () => { calSelectedPeople.delete(el.dataset.calChip); renderCalPeopleChips(); }));
 }
 function openPeoplePicker() {
-  const names = (state.people || []).map((p) => p.name).filter((n) => n !== "獎金");
+  const names = state.account_names || [];
   $("peoplePickList").innerHTML = names.map((n) =>
     `<button type="button" class="people-pick${calSelectedPeople.has(n) ? " on" : ""}" data-people-pick="${esc(n)}">${esc(n)}</button>`).join("");
   document.querySelectorAll("[data-people-pick]").forEach((el) =>
@@ -1147,8 +1147,8 @@ function renderTodos() {
     el.addEventListener("click", () => deleteTodo(Number(el.dataset.todoDel))));
 }
 function fillTodoPeople(selected) {
-  $("todoPeople").innerHTML = (state.people || []).map((p) =>
-    `<label><input type="checkbox" value="${esc(p.name)}" ${selected.includes(p.name) ? "checked" : ""}>${esc(p.name)}</label>`).join("");
+  $("todoPeople").innerHTML = (state.account_names || []).map((n) =>
+    `<label><input type="checkbox" value="${esc(n)}" ${selected.includes(n) ? "checked" : ""}>${esc(n)}</label>`).join("");
 }
 function openTodoForm(todo) {
   editingTodoId = todo ? todo.id : null;

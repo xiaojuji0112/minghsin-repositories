@@ -137,9 +137,11 @@ async function state(db, me = null) {
     "SELECT id, item_id, code, name, brand, model, spec, photos, keeper, status, note FROM asset_units ORDER BY id").all()).results : [];
   const assetLogs = me ? (await db.prepare(
     "SELECT id, unit_id, type, reason, photo, cost, date, author, created_at FROM asset_logs ORDER BY id DESC LIMIT 500").all()).results : [];
+  const accountNames = me ? (await db.prepare(
+    "SELECT username FROM accounts WHERE username <> 'admin' ORDER BY id").all()).results.map((r) => r.username) : [];
   const pettyFund = me && me.role === "admin" ? Number(await getSetting(db, "petty_fund") || 0) : 0;
   const lastMonthClaim = me && me.role === "admin" ? Number(await getSetting(db, "last_month_claim") || 0) : 0;
-  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, asset_items: assetItems, asset_units: assetUnits, asset_logs: assetLogs, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, me };
+  return { people, transactions: txs, claims, announcements, ann_comments: annComments, contacts, events, todos, todo_assignees: todoAssignees, fund_claims: fundClaims, asset_items: assetItems, asset_units: assetUnits, asset_logs: assetLogs, petty_fund: pettyFund, last_month_claim: lastMonthClaim, audit_log: auditLog, setup_required: setupRequired, account_names: accountNames, me };
 }
 
 export default {

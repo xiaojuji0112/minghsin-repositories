@@ -1033,7 +1033,7 @@ function renderCalendar() {
       <div class="cal-item" data-event-open="${e.id}">
         <span class="cal-time cal-time-${esc(e.category || "施工")}">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) : "全天"}</span>
         <div class="cal-item-main"><div class="cal-item-title">${esc(e.title)}</div>
-          <div class="cal-item-author">${esc(e.author || "")}</div></div>
+          <div class="cal-item-author">${esc(e.author || "")}${eventPeople(e).length ? `・標記：${esc(eventPeople(e).join("、"))}` : ""}</div></div>
         <span class="cal-tag cal-tag-${esc(e.category || "施工")}">${esc(e.category || "施工")}</span>
       </div>`).join("")
       : `<div class="empty">這天還沒有行程</div>`) + `</div>` +

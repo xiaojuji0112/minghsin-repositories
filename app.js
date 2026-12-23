@@ -1284,8 +1284,9 @@ function notifyItems() {
   }
   return items.sort((a, b) => a.days - b.days);
 }
+function notifyReadKey() { return "mm_notify_read_" + (me() ? me().username : ""); }
 function notifyReadSet() {
-  try { return new Set(JSON.parse(localStorage.getItem("mm_notify_read") || "[]")); }
+  try { return new Set(JSON.parse(localStorage.getItem(notifyReadKey()) || "[]")); }
   catch { return new Set(); }
 }
 function renderNotify() {
@@ -1318,11 +1319,13 @@ function renderNotify() {
     : `<div class="empty">目前沒有待辦通知</div>`;
   document.querySelectorAll("[data-notify-cal]").forEach((el) =>
     el.addEventListener("click", () => {
+      markNotifyRead();
       $("notifySheet").classList.add("hidden");
       currentSection = "calendar"; showView();
     }));
   document.querySelectorAll("[data-notify-go]").forEach((el) =>
     el.addEventListener("click", () => {
+      markNotifyRead();
       $("notifySheet").classList.add("hidden");
       currentSection = "todos"; showView();
     }));
@@ -1334,7 +1337,7 @@ function renderNotify() {
 function markNotifyRead() {
   const read = notifyReadSet();
   notifyItems().forEach((i) => read.add(i.key));
-  localStorage.setItem("mm_notify_read", JSON.stringify([...read]));
+  localStorage.setItem(notifyReadKey(), JSON.stringify([...read]));
   renderNotify();
 }
 

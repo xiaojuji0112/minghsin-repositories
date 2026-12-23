@@ -599,7 +599,6 @@ function resetAnnForm() {
 }
 
 let boardCat = "全部";
-const viewedAnns = new Set();
 function annDate(a) { return String(a.created_at || "").slice(5, 16).replace("T", " "); }
 function renderBoard() {
   $("annOpenBtn").classList.toggle("hidden", !me());

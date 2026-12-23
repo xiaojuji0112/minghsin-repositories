@@ -133,7 +133,7 @@ async function state(db, me = null) {
   const todoAssignees = me ? (await db.prepare(
     "SELECT todo_id, username, status FROM todo_assignees ORDER BY todo_id, username").all()).results : [];
   const fundClaims = me && me.role === "admin" ? (await db.prepare(
-    "SELECT id, date, person, detail, amount, proof, status, author, voucher, source_claim_id, claim_month FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
+    "SELECT id, date, person, detail, amount, proof, status, author, voucher, source_claim_id, claim_month, calc_tax FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
   const assetItems = me ? (await db.prepare(
     "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
   const assetUnits = me ? (await db.prepare(
@@ -697,8 +697,8 @@ export default {
           const dup = await db.prepare("SELECT id FROM fund_claims WHERE source_claim_id=?").bind(id).first();
           if (dup) continue;
           await db.prepare(
-            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id,claim_month) VALUES(?,?,?,?,?,0,?,?,?,?)")
-            .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id, claimMonth).run();
+            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id,claim_month,calc_tax) VALUES(?,?,?,?,?,0,?,?,?,?,?)")
+            .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id, claimMonth, (c.voucher && c.voucher !== "收據" && c.voucher !== "繳費證明") ? 1 : 0).run();
           added++;
         }
         await audit(db, me.username, "匯入零用金請款", "", `共 ${added} 筆`);
@@ -731,8 +731,8 @@ export default {
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
         const voucher = cleanText(body.voucher, 50);
         const claimMonth = validClaimMonth(body.claim_month) || body.date.slice(0, 7);
-        const r = await db.prepare("INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,claim_month) VALUES(?,?,?,?,?,?,?,?,?)")
-          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, me.username, voucher, claimMonth).run();
+        const r = await db.prepare("INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,claim_month,calc_tax) VALUES(?,?,?,?,?,?,?,?,?,?)")
+          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, me.username, voucher, claimMonth, body.calc_tax ? 1 : 0).run();
         await audit(db, me.username, "新增零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);
         return json({ ok: true, id: r.meta.last_row_id });
       }
@@ -753,8 +753,8 @@ export default {
         const status = [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0;
         if (!validDate(body.date) || !detail || !amount || amount <= 0) return err("請填日期、明細與金額");
         const claimMonth = validClaimMonth(body.claim_month) || body.date.slice(0, 7);
-        await db.prepare("UPDATE fund_claims SET date=?, person=?, detail=?, amount=?, proof=?, status=?, voucher=?, claim_month=? WHERE id=?")
-          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, cleanText(body.voucher, 50), claimMonth, Number(fundMatch[1])).run();
+        await db.prepare("UPDATE fund_claims SET date=?, person=?, detail=?, amount=?, proof=?, status=?, voucher=?, claim_month=?, calc_tax=? WHERE id=?")
+          .bind(body.date, person, detail, amount, body.proof ? 1 : 0, status, cleanText(body.voucher, 50), claimMonth, body.calc_tax ? 1 : 0, Number(fundMatch[1])).run();
         await audit(db, me.username, "修改零用金申請", person, `${detail} $${amount} ${["待請領","已請領未放款","已放款"][status]}`);
         return json({ ok: true });
       }

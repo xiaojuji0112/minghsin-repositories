@@ -1302,8 +1302,7 @@ function exportFund() {
   const fund = Number(state.petty_fund || 0);
   const roc = (ym) => `${Number(ym.slice(0, 4)) - 1911}/${Number(ym.slice(5))}月`;
   const rocDate = (d) => `${Number(d.slice(0, 4)) - 1911}/${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-  const taxOf = (c) => (c.voucher && c.voucher !== "收據" && c.voucher !== "繳費證明")
-    ? Math.round(c.amount / 21) : 0;
+  const taxOf = (c) => c.calc_tax ? Math.round(c.amount / 21) : 0;
   const total = list.reduce((s2, c) => s2 + c.amount, 0);
   const taxTotal = list.reduce((s2, c) => s2 + taxOf(c), 0);
   // styles: 0 default, 1 title, 2 month, 3 header, 4 center, 5 money, 6 total-label, 7 total-money, 8 label, 9 big-money, 10 right-gray
@@ -1424,6 +1423,7 @@ function openFundForm(c) {
   $("fundClaimAmount").value = c ? c.amount : "";
   $("fundVoucher").value = c ? (c.voucher || "") : "";
   $("fundProof").checked = c ? !!c.proof : false;
+  $("fundCalcTax").checked = c ? !!c.calc_tax : false;
   $("fundClaimStatus").value = c ? String(c.status) : "0";
   $("fundClaimMonth").value = c ? (c.claim_month || c.date.slice(0, 7)) : (fundMonth && fundMonth !== "all" ? fundMonth : isoDate(new Date()).slice(0, 7));
   setStatus("fundFormStatus", "");
@@ -1432,7 +1432,7 @@ function openFundForm(c) {
 async function submitFund() {
   const body = { date: $("fundDate").value, person: "",
     detail: $("fundDetail").value.trim(), amount: Number($("fundClaimAmount").value),
-    voucher: $("fundVoucher").value.trim(), proof: $("fundProof").checked, status: Number($("fundClaimStatus").value), claim_month: $("fundClaimMonth").value };
+    voucher: $("fundVoucher").value.trim(), proof: $("fundProof").checked, status: Number($("fundClaimStatus").value), claim_month: $("fundClaimMonth").value, calc_tax: $("fundCalcTax").checked };
   if (!body.date || !body.detail || !body.amount)
     { setStatus("fundFormStatus", "請填日期、明細與金額", "error"); return; }
   $("fundSubmit").disabled = true;

@@ -495,8 +495,6 @@ html, body { min-height:100dvh; }
 .notify-item .n-title { font-weight:800; }
 .notify-item .n-meta { color:var(--muted); font-size:13px; margin-top:3px; }
 
-.fund-table th:first-child, .fund-table td:first-child { position:static; }
-.fund-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
 
 .people-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
 .people-chip { background:#1d3a5f; color:#cfe6ff; border-radius:999px; padding:6px 12px; font-size:14px; font-weight:700; cursor:pointer; }
@@ -520,4 +518,9 @@ html, body { min-height:100dvh; }
   .fund-table th:nth-child(7), .fund-table td:nth-child(7) { width:64px; }
   .fund-table .mini-btn { padding:4px 6px; font-size:12px; }
   .fund-badge { padding:2px 6px; font-size:11px; }
+}
+
+.fund-table th:first-child, .fund-table td:first-child,
+.fund-table th:nth-child(2), .fund-table td:nth-child(2) {
+  position:static; min-width:0; max-width:none;
 }

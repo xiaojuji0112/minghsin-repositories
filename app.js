@@ -1332,6 +1332,7 @@ function renderNotify() {
     }));
   if (unread.length && !notifyAutoShown) {
     notifyAutoShown = true;
+    refreshPushBtn();
     $("notifySheet").classList.remove("hidden");
   }
 }
@@ -1755,8 +1756,34 @@ const VAPID_PUBLIC = "BEw48x7ZsjmYEF8IbR3rsXXC2j7j3KdKMUJukGOmSQkz5zxV3A761rWJit
 function pushSupported() {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
+function ensurePushBtn() {
+  let btn = $("pushEnableBtn");
+  if (!btn) {
+    // 舊版首頁快取可能沒有這顆按鈕，程式自己補上，避免新舊檔案混版時按鈕消失。
+    btn = document.createElement("button");
+    btn.id = "pushEnableBtn";
+    btn.className = "primary-btn hidden";
+    btn.type = "button";
+    btn.style.marginBottom = "12px";
+    btn.textContent = "🔔 開啟手機通知";
+    const body = $("notifyBody");
+    if (body && body.parentNode) body.parentNode.insertBefore(btn, body);
+  }
+  if (btn && !btn.dataset.pushBound) {
+    btn.dataset.pushBound = "1";
+    btn.addEventListener("click", async () => {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") { await subscribePush(); alert("手機通知已開啟"); }
+        else alert("沒有允許通知，之後可在手機設定裡開啟");
+      } catch (e) { alert("開啟失敗：" + e.message); }
+      refreshPushBtn();
+    });
+  }
+  return btn;
+}
 async function refreshPushBtn() {
-  const btn = $("pushEnableBtn");
+  const btn = ensurePushBtn();
   if (!btn) return;
   if (!me()) { btn.classList.add("hidden"); return; }
   if (!pushSupported()) {
@@ -1790,12 +1817,9 @@ async function subscribePush() {
   }
   await api("/api/push-subscribe", { method: "POST", body: JSON.stringify(sub.toJSON()) });
 }
-$("pushEnableBtn").addEventListener("click", async () => {
-  try {
-    const perm = await Notification.requestPermission();
-    if (perm === "granted") { await subscribePush(); alert("手機通知已開啟"); }
-    else alert("沒有允許通知，之後可在手機設定裡開啟");
-  } catch (e) { alert("開啟失敗：" + e.message); }
-  refreshPushBtn();
-});
-if (pushSupported()) navigator.serviceWorker.register("sw.js").catch(() => {});
+ensurePushBtn();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then((reg) => reg.update())
+    .catch(() => {});
+}

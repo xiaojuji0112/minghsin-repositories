@@ -708,11 +708,13 @@ export default {
         const body = await req.json().catch(() => ({}));
         const text = cleanText(body.body, 500);
         if (!text) return err("請輸入留言");
-        const ann = await db.prepare("SELECT id FROM announcements WHERE id=?")
+        const ann = await db.prepare("SELECT id, title, author FROM announcements WHERE id=?")
           .bind(Number(annCommentMatch[1])).first();
         if (!ann) return err("找不到這則公告", 404);
         const r = await db.prepare("INSERT INTO ann_comments(ann_id,author,body) VALUES(?,?,?)")
           .bind(Number(annCommentMatch[1]), me.username, text).run();
+        ctx.waitUntil(pushTo(db, [ann.author],
+          { title: "明新工務所・公告留言", body: `${me.username}：${text}` }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const commentMatch = path.match(/^\/api\/ann-comments\/(\d+)$/);

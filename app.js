@@ -966,9 +966,29 @@ function resetCalForm() {
 }
 
 function eventPeople(e) { try { return JSON.parse(e.people || "[]"); } catch { return []; } }
+let calSelectedPeople = new Set();
 function fillCalPeople(selected) {
-  $("calPeople").innerHTML = (state.people || []).map((p) =>
-    `<label><input type="checkbox" value="${esc(p.name)}" ${selected.includes(p.name) ? "checked" : ""}>${esc(p.name)}</label>`).join("");
+  calSelectedPeople = new Set(selected);
+  renderCalPeopleChips();
+}
+function renderCalPeopleChips() {
+  $("calPeopleChips").innerHTML = [...calSelectedPeople].map((n) =>
+    `<span class="people-chip" data-cal-chip="${esc(n)}">${esc(n)} ✕</span>`).join("");
+  document.querySelectorAll("[data-cal-chip]").forEach((el) =>
+    el.addEventListener("click", () => { calSelectedPeople.delete(el.dataset.calChip); renderCalPeopleChips(); }));
+}
+function openPeoplePicker() {
+  const names = (state.people || []).map((p) => p.name).filter((n) => n !== "獎金");
+  $("peopleList").innerHTML = names.map((n) =>
+    `<button type="button" class="people-pick${calSelectedPeople.has(n) ? " on" : ""}" data-people-pick="${esc(n)}">${esc(n)}</button>`).join("");
+  document.querySelectorAll("[data-people-pick]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const n = el.dataset.peoplePick;
+      calSelectedPeople.has(n) ? calSelectedPeople.delete(n) : calSelectedPeople.add(n);
+      el.classList.toggle("on");
+      renderCalPeopleChips();
+    }));
+  $("peopleSheet").classList.remove("hidden");
 }
 function renderCalendar() {
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
@@ -1044,7 +1064,7 @@ function editEvent(id) {
 async function submitEvent() {
   const date = $("calDate").value, title = $("calTitle").value.trim();
   if (!date || !title) { setStatus("calStatus", "請選日期並輸入行程", "error"); return; }
-  const people = [...document.querySelectorAll("#calPeople input:checked")].map((i) => i.value);
+  const people = [...calSelectedPeople];
   const body = { date, title, note: $("calTime").value, category: $("calCategory").value, people };
   $("calSubmit").disabled = true;
   try {
@@ -1360,6 +1380,9 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => { currentSection = btn.dataset.section; showView(); renderFund(); }));
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
+$("calPeopleAdd").addEventListener("click", openPeoplePicker);
+$("peopleClose").addEventListener("click", () => $("peopleSheet").classList.add("hidden"));
+$("peopleDone").addEventListener("click", () => $("peopleSheet").classList.add("hidden"));
 $("notifyBtn").addEventListener("click", () => { renderNotify(); $("notifySheet").classList.remove("hidden"); });
 $("notifyClose").addEventListener("click", () => { $("notifySheet").classList.add("hidden"); markNotifyRead(); });
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });

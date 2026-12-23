@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=145">
+<link rel="stylesheet" href="style.css?v=149">
 </head>
 <body>
 <header class="topbar">
@@ -201,8 +201,9 @@
       <label class="field">分類
         <select id="calCategory"><option>施工</option><option>材料</option><option>會議</option><option>其他</option></select>
       </label>
-      <div class="field">標記人員（可多選）
-        <div id="calPeople" class="todo-people"></div>
+      <div class="field">標記人員
+        <div id="calPeopleChips" class="people-chips"></div>
+        <button id="calPeopleAdd" class="chip-btn" type="button">＋ 選擇人員</button>
       </div>
       <label class="field">時間（可空）
         <input id="calTime" type="time">
@@ -364,6 +365,14 @@
     </div>
   </div>
 </main>
+<div id="peopleSheet" class="sheet-backdrop hidden" style="z-index:80">
+  <div class="sheet">
+    <button id="peopleClose" class="sheet-close" type="button">✕</button>
+    <h2 style="margin-bottom:12px">選擇人員</h2>
+    <div id="peopleList" class="people-list"></div>
+    <button id="peopleDone" class="primary-btn" type="button">完成</button>
+  </div>
+</div>
 <div id="notifySheet" class="sheet-backdrop hidden">
   <div class="sheet">
     <button id="notifyClose" class="sheet-close" type="button">✕</button>
@@ -589,6 +598,6 @@
   </div>
 </div>
 
-<script src="app.js?v=148"></script>
+<script src="app.js?v=149"></script>
 </body>
 </html>

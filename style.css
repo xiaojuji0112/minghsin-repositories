@@ -430,7 +430,6 @@ html, body { min-height:100dvh; }
 .cat-工地通知 .ann-tag { background:#3a2c1c; color:#f0a35e; }
 .cat-安全宣導 .ann-tag { background:#1e3a2a; color:#3ecf6e; }
 .cat-活動訊息 .ann-tag { background:#33253f; color:#c9a3f0; }
-.ann-card .ann-body { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .ann-foot { display:flex; justify-content:space-between; align-items:center; gap:10px;
   margin-top:12px; font-size:13px; color:var(--muted); }
 .ann-author { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--text); }

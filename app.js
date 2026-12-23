@@ -1328,8 +1328,8 @@ function exportFund() {
   rowsXml.push(`<row r="${tr + 3}" ht="60" customHeight="1"></row>`);
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<pageSetup paperSize="9" orientation="portrait" fitToPage="1"/>
 <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5"/>
 <cols><col min="1" max="1" width="15"/><col min="2" max="2" width="46"/><col min="3" max="3" width="15"/><col min="4" max="4" width="12"/><col min="5" max="5" width="15"/><col min="6" max="6" width="9"/></cols>
 <sheetData>${rowsXml.join("")}</sheetData>
@@ -1341,6 +1341,7 @@ function exportFund() {
 <fonts count="4"><font><sz val="12"/><name val="微軟正黑體"/></font><font><b/><sz val="18"/><name val="微軟正黑體"/></font><font><b/><sz val="14"/><name val="微軟正黑體"/></font><font><color rgb="FF888888"/><sz val="11"/><name val="微軟正黑體"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCEEE2"/></patternFill></fill></fills>
 <borders count="2"><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border><border><left style="medium"/><right style="medium"/><top style="medium"/><bottom style="medium"/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="11">
 <xf fontId="0" fillId="0" borderId="0" applyFont="1" applyBorder="1"><alignment vertical="center"/></xf>
 <xf fontId="1" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>

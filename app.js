@@ -605,7 +605,7 @@ function commentTime(c) {
   if (isNaN(t)) return "";
   const d = new Date(t + 8 * 3600000);
   const p = (n) => String(n).padStart(2, "0");
-  return `${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 function renderBoard() {
   $("annOpenBtn").classList.toggle("hidden", !me());

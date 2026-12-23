@@ -1332,7 +1332,7 @@ function exportFund() {
 <dimension ref="A1:F${tr + 3}"/>
 <sheetViews><sheetView workbookViewId="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>
 <sheetFormatPr baseColWidth="8" defaultRowHeight="15"/>
-<cols><col min="1" max="1" width="15" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="17" customWidth="1"/></cols>
+<cols><col min="1" max="1" width="15" customWidth="1"/><col min="2" max="2" width="44" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="10" customWidth="1"/><col min="5" max="5" width="12" customWidth="1"/><col min="6" max="6" width="17" customWidth="1"/></cols>
 <sheetData>${rowsXml.join("")}</sheetData>
 <mergeCells count="7"><mergeCell ref="B1:F1"/><mergeCell ref="A2:E2"/><mergeCell ref="D${tr + 1}:F${tr + 1}"/><mergeCell ref="C${tr + 2}:D${tr + 2}"/><mergeCell ref="E${tr + 2}:F${tr + 2}"/><mergeCell ref="C${tr + 3}:D${tr + 3}"/><mergeCell ref="E${tr + 3}:F${tr + 3}"/></mergeCells>
 <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
@@ -1343,7 +1343,7 @@ function exportFund() {
 <numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="&quot;$&quot;#,##0"/></numFmts>
 <fonts count="4"><font><sz val="12"/><name val="微軟正黑體"/></font><font><b/><sz val="18"/><name val="微軟正黑體"/></font><font><b/><sz val="14"/><name val="微軟正黑體"/></font><font><color rgb="FF888888"/><sz val="11"/><name val="微軟正黑體"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCEEE2"/></patternFill></fill></fills>
-<borders count="2"><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border><border><left style="medium"/><right style="medium"/><top style="medium"/><bottom style="medium"/><diagonal/></border></borders>
+<borders count="2"><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border><border><left style="medium"><color auto="1"/></left><right style="medium"><color auto="1"/></right><top style="medium"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="11">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyBorder="1"><alignment vertical="center"/></xf>

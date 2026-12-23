@@ -504,7 +504,9 @@ html, body { min-height:100dvh; }
 .people-pick { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:999px; padding:9px 16px; font-size:15px; cursor:pointer; }
 .people-pick.on { background:var(--green); border-color:var(--green); color:#fff; font-weight:800; }
 
-.ann-comment-time { color:var(--muted); font-size:12px; }
+.ann-comment { display:flex; justify-content:space-between; gap:10px; }
+.ann-comment-main { flex:1; min-width:0; }
+.ann-comment-time { color:var(--muted); font-size:12px; white-space:nowrap; padding-top:2px; }
 
 @media (max-width:640px){
   .fund-table { font-size:12px; width:100%; }

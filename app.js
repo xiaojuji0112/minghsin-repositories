@@ -631,9 +631,9 @@ function renderBoard() {
         <button type="button" data-ann-edit="${a.id}">修改</button>
         <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
       <div class="ann-comments">
-        ${comments.map((c) => `<div class="ann-comment"><b>${esc(c.author)}</b> <span class="ann-comment-time">${commentTime(c)}</span>：${esc(c.body)}
+        ${comments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}
           ${(isAdmin() || (me() && c.author === me().username))
-            ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</div>`).join("")}
+            ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</span><span class="ann-comment-time">${commentTime(c)}</span></div>`).join("")}
         ${me() ? `<div class="ann-comment-form">
           <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
           <button type="button" class="mini-btn" data-comment-send="${a.id}">送出</button>

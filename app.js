@@ -1172,9 +1172,7 @@ async function deleteTodo(id) {
 let editingFundId = null;
 const FUND_STATUS = ["待請領", "已請領未放款", "已放款"];
 function renderFund() {
-  $("fundNavBtn").classList.toggle("hidden", !isAdmin());
   const ofr = $("overviewFundRow"); if (ofr) ofr.classList.toggle("hidden", !isAdmin());
-  $("fundNavBtn").classList.toggle("active", currentSection === "fund");
   const list = state.fund_claims || [];
   const fund = Number(state.petty_fund || 0);
   const spent = list.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
@@ -1425,7 +1423,6 @@ document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
 $("auditBackBtn").addEventListener("click", () => { currentSection = "admin"; showView(); });
 $("auditPrev").addEventListener("click", () => { auditPage--; renderAudit(); });
 $("auditNext").addEventListener("click", () => { auditPage++; renderAudit(); });
-$("fundNavBtn").addEventListener("click", () => { currentSection = "fund"; showView(); renderFund(); });
 $("fundExportBtn").addEventListener("click", exportFund);
 $("fundOpenBtn").addEventListener("click", () => openFundForm(null));
 $("fundClose").addEventListener("click", () => $("fundSheet").classList.add("hidden"));

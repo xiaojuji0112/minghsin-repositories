@@ -145,7 +145,7 @@ async function state(db, me = null) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const db = env.DB;
     const url = new URL(req.url);
     const path = url.pathname;
@@ -210,6 +210,17 @@ export default {
       const isAdminUser = me.role === "admin";
       const adminOnly = () => err("只有管理員可以操作", 403);
 
+      if (path === "/api/push-subscribe" && req.method === "POST") {
+        const body = await req.json().catch(() => ({}));
+        const endpoint = String(body.endpoint || "");
+        const p256dh = String(body.keys?.p256dh || "");
+        const auth = String(body.keys?.auth || "");
+        if (!endpoint.startsWith("https://") || !p256dh || !auth) return err("訂閱資料不正確");
+        await db.prepare(
+          "INSERT INTO push_subs(username,endpoint,p256dh,auth) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET username=excluded.username, p256dh=excluded.p256dh, auth=excluded.auth")
+          .bind(me.username, endpoint.slice(0, 1000), p256dh.slice(0, 200), auth.slice(0, 100)).run();
+        return json({ ok: true });
+      }
       if (path === "/api/logout" && req.method === "POST") {
         const token = (req.headers.get("Authorization") || "").slice(7);
         await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(token)).run();
@@ -481,6 +492,7 @@ export default {
         const cat = cats.includes(body.category) ? body.category : "一般公告";
         const r = await db.prepare("INSERT INTO announcements(title,body,author,category) VALUES(?,?,?,?)")
           .bind(title, cleanText(body.body, 2000), me.username, cat).run();
+        ctx.waitUntil(pushToAll(db, { title: "明新工務所・" + cat, body: title }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const annMatch = path.match(/^\/api\/announcements\/(\d+)$/);
@@ -551,6 +563,7 @@ export default {
         const r = await db.prepare("INSERT INTO events(date,title,note,category,author,people) VALUES(?,?,?,?,?,?)")
           .bind(body.date, title, cleanText(body.note, 300), cat, me.username, ppl).run();
         await audit(db, me.username, "新增行程", body.date, title);
+        ctx.waitUntil(pushTo(db, JSON.parse(ppl), { title: "明新工務所・行程標記", body: `${body.date} ${title}` }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const eventMatch = path.match(/^\/api\/events\/(\d+)$/);
@@ -591,6 +604,7 @@ export default {
           await db.prepare("INSERT OR IGNORE INTO todo_assignees(todo_id,username,status) VALUES(?,?,0)")
             .bind(r.meta.last_row_id, n).run();
         await audit(db, me.username, "新增待辦", body.due, `${title}（${names.join("、")}）`);
+        ctx.waitUntil(pushTo(db, names, { title: "明新工務所・工作待辦", body: `${title}（期限 ${body.due}）` }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const todoStatusMatch = path.match(/^\/api\/todos\/(\d+)\/status$/);
@@ -806,3 +820,71 @@ export default {
     }
   },
 };
+
+// ---- Web Push (phone notifications for home-screen PWA) ----
+const b64uToBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+const bytesToB64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt, info }, key, len * 8));
+}
+async function sendPush(db, sub, payloadObj) {
+  const pub = await getSetting(db, "vapid_public");
+  const jwk = JSON.parse(await getSetting(db, "vapid_private_jwk") || "null");
+  if (!pub || !jwk) return;
+  const endpoint = sub.endpoint;
+  const aud = new URL(endpoint).origin;
+  const header = bytesToB64u(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = bytesToB64u(new TextEncoder().encode(JSON.stringify(
+    { aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:admin@example.com" })));
+  const signKey = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, signKey,
+    new TextEncoder().encode(`${header}.${claims}`));
+  const jwt = `${header}.${claims}.${bytesToB64u(sig)}`;
+  // Payload encryption (RFC 8291, aes128gcm)
+  const uaPublic = b64uToBytes(sub.p256dh);
+  const authSecret = b64uToBytes(sub.auth);
+  const asKeys = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, asKeys.privateKey, 256));
+  const keyInfo = new Uint8Array([...new TextEncoder().encode("WebPush: info\0"), ...uaPublic, ...asPublic]);
+  const ikm = await hkdf(authSecret, shared, keyInfo, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, new TextEncoder().encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, new TextEncoder().encode("Content-Encoding: nonce\0"), 12);
+  const aesKey = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const plain = new Uint8Array([...new TextEncoder().encode(JSON.stringify(payloadObj)), 2]);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aesKey, plain));
+  const rs = new Uint8Array([0, 0, 16, 0]);
+  const body = new Uint8Array([...salt, ...rs, asPublic.length, ...asPublic, ...cipher]);
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Authorization": `vapid t=${jwt}, k=${pub}`,
+      "Content-Encoding": "aes128gcm",
+      "Content-Type": "application/octet-stream",
+      "TTL": "86400",
+    },
+    body,
+  });
+  if (res.status === 404 || res.status === 410)
+    await db.prepare("DELETE FROM push_subs WHERE endpoint=?").bind(endpoint).run();
+}
+async function pushTo(db, usernames, payloadObj, exceptUser) {
+  try {
+    const targets = [...new Set(usernames)].filter((u) => u && u !== exceptUser);
+    if (!targets.length) return;
+    const rows = (await db.prepare(
+      `SELECT username, endpoint, p256dh, auth FROM push_subs WHERE username IN (${targets.map(() => "?").join(",")})`)
+      .bind(...targets).all()).results;
+    await Promise.allSettled(rows.map((r) => sendPush(db, r, payloadObj)));
+  } catch (e) { /* push must never break the main action */ }
+}
+async function pushToAll(db, payloadObj, exceptUser) {
+  try {
+    const rows = (await db.prepare("SELECT username, endpoint, p256dh, auth FROM push_subs").all()).results;
+    await Promise.allSettled(rows.filter((r) => r.username !== exceptUser).map((r) => sendPush(db, r, payloadObj)));
+  } catch (e) { /* ignore */ }
+}

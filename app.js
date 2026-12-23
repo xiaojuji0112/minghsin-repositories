@@ -1364,7 +1364,7 @@ document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
 $("calPeopleAdd").addEventListener("click", openPeoplePicker);
 $("peopleClose").addEventListener("click", () => $("peopleSheet").classList.add("hidden"));
 $("peopleDone").addEventListener("click", () => $("peopleSheet").classList.add("hidden"));
-$("notifyBtn").addEventListener("click", () => { renderNotify(); $("notifySheet").classList.remove("hidden"); });
+$("notifyBtn").addEventListener("click", () => { renderNotify(); refreshPushBtn(); $("notifySheet").classList.remove("hidden"); });
 $("notifyClose").addEventListener("click", () => { $("notifySheet").classList.add("hidden"); markNotifyRead(); });
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 document.querySelectorAll("[data-overview-go]").forEach((btn) =>
@@ -1749,3 +1749,47 @@ $("assetUnitDeleteBtn").addEventListener("click", async () => {
   $("assetUnitSheet").classList.add("hidden");
   await loadState(); currentSection = "assetunits"; showView(); renderAssets(); renderAssetUnits();
 });
+
+// ---- 手機推播通知 ----
+const VAPID_PUBLIC = "BEw48x7ZsjmYEF8IbR3rsXXC2j7j3KdKMUJukGOmSQkz5zxV3A761rWJit-N2CkwGJGhY0TIcqkP7_mN23vCf-c";
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+async function refreshPushBtn() {
+  const btn = $("pushEnableBtn");
+  if (!btn) return;
+  if (!pushSupported() || !me()) { btn.classList.add("hidden"); return; }
+  if (Notification.permission === "granted") {
+    btn.textContent = "🔔 手機通知已開啟";
+    btn.disabled = true;
+    btn.classList.remove("hidden");
+    subscribePush().catch(() => {});
+  } else if (Notification.permission === "denied") {
+    btn.textContent = "手機通知被封鎖，請到設定開啟";
+    btn.disabled = true;
+    btn.classList.remove("hidden");
+  } else {
+    btn.textContent = "🔔 開啟手機通知";
+    btn.disabled = false;
+    btn.classList.remove("hidden");
+  }
+}
+async function subscribePush() {
+  const reg = await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const key = Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  }
+  await api("/api/push-subscribe", { method: "POST", body: JSON.stringify(sub.toJSON()) });
+}
+$("pushEnableBtn").addEventListener("click", async () => {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") { await subscribePush(); alert("手機通知已開啟"); }
+    else alert("沒有允許通知，之後可在手機設定裡開啟");
+  } catch (e) { alert("開啟失敗：" + e.message); }
+  refreshPushBtn();
+});
+if (pushSupported()) navigator.serviceWorker.register("sw.js").catch(() => {});

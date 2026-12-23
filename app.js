@@ -1187,15 +1187,32 @@ function renderFund() {
   $("fundAdminBar").classList.toggle("hidden", !isAdmin());
   if (isAdmin() && document.activeElement !== $("fundAmount")) $("fundAmount").value = fund || "";
   if (isAdmin() && document.activeElement !== $("fundLastMonth")) $("fundLastMonth").value = Number(state.last_month_claim || 0) || "";
-  const months = [...new Set(list.map((c) => c.claim_month || c.date.slice(0, 7)))].sort().reverse();
+  const extraMonths = JSON.parse(localStorage.getItem("mm_fund_months") || "[]");
+  const months = [...new Set([...list.map((c) => c.claim_month || c.date.slice(0, 7)), ...extraMonths])].sort().reverse();
   const curMonth = isoDate(new Date()).slice(0, 7);
   if (!months.includes(curMonth)) months.unshift(curMonth);
   if (!fundMonth) fundMonth = months[0];
+  const rocLabel = (m) => `${Number(m.slice(0, 4)) - 1911}年${Number(m.slice(5))}月`;
   $("fundMonths").innerHTML = months.map((m) =>
-    `<button type="button" class="board-cat${m === fundMonth ? " active" : ""}" data-fund-month="${m}">${Number(m.slice(5))} 月</button>`).join("") +
-    `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${fundMonth === "all" ? "全部" : Number(fundMonth.slice(5)) + " 月"}合計 $${fmt(list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
+    `<button type="button" class="board-cat${m === fundMonth ? " active" : ""}" data-fund-month="${m}">${rocLabel(m)}</button>`).join("") +
+    `<button type="button" class="board-cat" id="fundAddMonth">＋ 新增月份</button>` +
+    `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${rocLabel(fundMonth)}合計 $${fmt(list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
   document.querySelectorAll("[data-fund-month]").forEach((el) =>
     el.addEventListener("click", () => { fundMonth = el.dataset.fundMonth; fundSelected.clear(); renderFund(); }));
+  $("fundAddMonth").addEventListener("click", () => {
+    const cur = new Date();
+    const def = `${cur.getFullYear() - 1911}年${cur.getMonth() + 1}月`;
+    const input = prompt("新增月份（民國年，例如 116年1月）", def);
+    if (!input) return;
+    const m = input.trim().match(/^(\d{2,3})\s*年\s*(\d{1,2})\s*月?$/);
+    if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) { alert("格式要像 116年1月"); return; }
+    const ym = `${Number(m[1]) + 1911}-${String(Number(m[2])).padStart(2, "0")}`;
+    const extra = JSON.parse(localStorage.getItem("mm_fund_months") || "[]");
+    if (!extra.includes(ym)) { extra.push(ym); localStorage.setItem("mm_fund_months", JSON.stringify(extra)); }
+    fundMonth = ym;
+    fundSelected.clear();
+    renderFund();
+  });
   const view = list.filter((c) => fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth);
   const selTotal = view.filter((c) => fundSelected.has(c.id)).reduce((s2, c) => s2 + c.amount, 0);
   $("fundBatchBar").className = fundBatchMode ? "fund-batch-bar" : "hidden";

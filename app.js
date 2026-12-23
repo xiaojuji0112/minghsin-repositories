@@ -1171,6 +1171,9 @@ async function deleteTodo(id) {
 
 /* ---------- petty-cash fund application （零用金申請，獨立於零用金管理） ---------- */
 let editingFundId = null;
+let fundMonth = null;
+let fundBatchMode = false;
+const fundSelected = new Set();
 const FUND_STATUS = ["待請領", "已請領未放款", "已放款"];
 function renderFund() {
   const ofr = $("overviewFundRow"); if (ofr) ofr.classList.toggle("hidden", !isAdmin());
@@ -1184,20 +1187,68 @@ function renderFund() {
   $("fundAdminBar").classList.toggle("hidden", !isAdmin());
   if (isAdmin() && document.activeElement !== $("fundAmount")) $("fundAmount").value = fund || "";
   if (isAdmin() && document.activeElement !== $("fundLastMonth")) $("fundLastMonth").value = Number(state.last_month_claim || 0) || "";
-  const rows = list.map((c) => {
+  const months = [...new Set(list.map((c) => c.date.slice(0, 7)))].sort().reverse();
+  const curMonth = isoDate(new Date()).slice(0, 7);
+  if (!months.includes(curMonth)) months.unshift(curMonth);
+  if (!fundMonth) fundMonth = months[0];
+  $("fundMonths").innerHTML = months.map((m) =>
+    `<button type="button" class="board-cat${m === fundMonth ? " active" : ""}" data-fund-month="${m}">${Number(m.slice(5))} 月</button>`).join("") +
+    `<button type="button" class="board-cat${fundMonth === "all" ? " active" : ""}" data-fund-month="all">全部</button>` +
+    `<span style="margin-left:auto;color:#f2c94c;font-weight:800">${fundMonth === "all" ? "全部" : Number(fundMonth.slice(5)) + " 月"}合計 $${fmt(list.filter((c) => fundMonth === "all" || c.date.startsWith(fundMonth)).reduce((s2, c) => s2 + c.amount, 0))}</span>`;
+  document.querySelectorAll("[data-fund-month]").forEach((el) =>
+    el.addEventListener("click", () => { fundMonth = el.dataset.fundMonth; fundSelected.clear(); renderFund(); }));
+  const view = list.filter((c) => fundMonth === "all" || c.date.startsWith(fundMonth));
+  const selTotal = view.filter((c) => fundSelected.has(c.id)).reduce((s2, c) => s2 + c.amount, 0);
+  $("fundBatchBar").className = fundBatchMode ? "fund-batch-bar" : "hidden";
+  $("fundBatchBar").innerHTML = fundBatchMode ?
+    `<span><b>批量操作中・已選 ${fundSelected.size} 筆 $${fmt(selTotal)}</b></span>
+     <span style="display:flex;gap:8px;flex-wrap:wrap">
+       <button type="button" class="mini-btn" data-fund-batch-status="1">改已請領未放款</button>
+       <button type="button" class="mini-btn" data-fund-batch-status="2">改已放款</button>
+       <button type="button" class="mini-btn" data-fund-batch-status="0">改待請領</button>
+       <button type="button" class="mini-btn" id="fundBatchAll">全選</button>
+       <button type="button" class="mini-btn" id="fundBatchDone">完成</button>
+     </span>` : "";
+  if (fundBatchMode) {
+    document.querySelectorAll("[data-fund-batch-status]").forEach((el) =>
+      el.addEventListener("click", async () => {
+        if (!fundSelected.size) { alert("請先勾選項目"); return; }
+        const st = Number(el.dataset.fundBatchStatus);
+        if (!confirm(`確定把已選 ${fundSelected.size} 筆改為「${FUND_STATUS[st]}」？`)) return;
+        try {
+          await api("/api/fund-batch", { method: "POST", body: JSON.stringify({ ids: [...fundSelected], status: st }) });
+          fundSelected.clear();
+          await loadState();
+        } catch (e) { alert(e.message); }
+      }));
+    $("fundBatchAll").addEventListener("click", () => {
+      const allSel = view.every((c) => fundSelected.has(c.id));
+      view.forEach((c) => allSel ? fundSelected.delete(c.id) : fundSelected.add(c.id));
+      renderFund();
+    });
+    $("fundBatchDone").addEventListener("click", () => { fundBatchMode = false; fundSelected.clear(); renderFund(); });
+  }
+  const rows = view.map((c) => {
     const canEdit = isAdmin() || (me() && c.author === me().username);
-    return `<tr><td>${esc(c.date.slice(5).replace("-", "/"))}</td>
+    return `<tr>${fundBatchMode ? `<td style="width:36px;text-align:center"><input type="checkbox" data-fund-sel="${c.id}" ${fundSelected.has(c.id) ? "checked" : ""} style="width:20px;height:20px"></td>` : ""}
+      <td>${esc(c.date.slice(5).replace("-", "/"))}</td>
       <td>${esc(c.person ? c.person + "・" + c.detail : c.detail)}</td><td>${esc(c.voucher || "")}</td><td style="font-weight:700">$${fmt(c.amount)}</td>
       <td style="text-align:center">${c.proof ? "✓" : '<span style="color:var(--red);font-weight:800">未給</span>'}</td>
       <td style="text-align:center"><span class="fund-badge s${c.status}">${c.status === 1 ? "未放款" : FUND_STATUS[c.status]}</span></td>
-      <td style="white-space:nowrap">${canEdit ? `<button type="button" class="mini-btn" data-fund-edit="${c.id}">修改</button>
+      <td style="white-space:nowrap">${canEdit && !fundBatchMode ? `<button type="button" class="mini-btn" data-fund-edit="${c.id}">修改</button>
       <button type="button" class="mini-btn del" data-fund-del="${c.id}">刪除</button>` : ""}</td></tr>`;
   }).join("");
-  $("fundTable").innerHTML = `<tr><th>日期</th><th>明細</th><th>憑證號碼</th>
+  $("fundTable").innerHTML = `<tr>${fundBatchMode ? "<th></th>" : ""}<th>日期</th><th>明細</th><th>憑證號碼</th>
     <th>金額</th><th style="text-align:center">證明</th>
     <th style="text-align:center">狀態</th><th></th></tr>` +
-    (rows || `<tr><td colspan="7" class="empty">目前沒有請領明細</td></tr>`);
-  $("fundTotalRow").innerHTML = `<span>未放款合計</span><span style="color:#ea580c">$${fmt(list.reduce((s, c) => s + c.amount, 0))}</span>`;
+    (rows || `<tr><td colspan="8" class="empty">這個月目前沒有請領明細</td></tr>`);
+  $("fundTotalRow").innerHTML = `<span>未放款合計</span><span style="color:#ea580c">$${fmt(list.reduce((s2, c) => s2 + c.amount, 0))}</span>`;
+  document.querySelectorAll("[data-fund-sel]").forEach((el) =>
+    el.addEventListener("change", () => {
+      const id = Number(el.dataset.fundSel);
+      el.checked ? fundSelected.add(id) : fundSelected.delete(id);
+      renderFund();
+    }));
   document.querySelectorAll("[data-fund-edit]").forEach((el) =>
     el.addEventListener("click", () => openFundForm(list.find((c) => c.id === Number(el.dataset.fundEdit)))));
   document.querySelectorAll("[data-fund-del]").forEach((el) =>
@@ -1209,7 +1260,9 @@ function renderFund() {
 }
 
 function exportFund() {
-  const list = [...(state.fund_claims || [])].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const list = [...(state.fund_claims || [])]
+    .filter((c) => !fundMonth || fundMonth === "all" || c.date.startsWith(fundMonth))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const fund = Number(state.petty_fund || 0);
   const spent = list.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
   const unpaid = list.filter((c) => c.status === 1).reduce((s, c) => s + c.amount, 0);
@@ -1867,4 +1920,10 @@ $("fundImportSubmit").addEventListener("click", async () => {
     alert(`已加入 ${r.added} 筆到零用金表單`);
   } catch (e) { alert(e.message); }
   fundImporting = false;
+});
+
+$("fundBatchBtn").addEventListener("click", () => {
+  fundBatchMode = !fundBatchMode;
+  if (!fundBatchMode) fundSelected.clear();
+  renderFund();
 });

@@ -679,12 +679,27 @@ export default {
           const dup = await db.prepare("SELECT id FROM fund_claims WHERE source_claim_id=?").bind(id).first();
           if (dup) continue;
           await db.prepare(
-            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id) VALUES(?,?,?,?,?,1,?,?,?)")
+            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id) VALUES(?,?,?,?,?,0,?,?,?)")
             .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id).run();
           added++;
         }
         await audit(db, me.username, "匯入零用金請款", "", `共 ${added} 筆`);
         return json({ ok: true, added });
+      }
+      if (path === "/api/fund-batch" && req.method === "POST") {
+        if (!isAdminUser) return adminOnly();
+        const body = await req.json().catch(() => ({}));
+        const status = Number(body.status);
+        const ids = Array.isArray(body.ids)
+          ? [...new Set(body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500) : [];
+        if (![0, 1, 2].includes(status) || !ids.length) return err("請選項目與狀態");
+        let changed = 0;
+        for (const id of ids) {
+          const r = await db.prepare("UPDATE fund_claims SET status=? WHERE id=?").bind(status, id).run();
+          changed += r.meta.changes || 0;
+        }
+        await audit(db, me.username, "批量改零用金狀態", "", `${changed} 筆 → ${["待請領", "已請領未放款", "已放款"][status]}`);
+        return json({ ok: true, changed });
       }
       if (path === "/api/fund-claims" && req.method === "POST") {
         if (!isAdminUser) return adminOnly();

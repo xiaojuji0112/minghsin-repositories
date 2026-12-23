@@ -1297,29 +1297,124 @@ function renderFund() {
 function exportFund() {
   const all = state.fund_claims || [];
   const list = [...all]
-    .filter((c) => !fundMonth || fundMonth === "all" || (c.claim_month || c.date.slice(0, 7)) === fundMonth)
+    .filter((c) => !fundMonth || (c.claim_month || c.date.slice(0, 7)) === fundMonth)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const fund = Number(state.petty_fund || 0);
-  const spent = all.filter((c) => c.status < 2).reduce((s, c) => s + c.amount, 0);
-  const escCsv = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
-  const monthLabel = fundMonth && fundMonth !== "all" ? `${Number(fundMonth.slice(0, 4)) - 1911}年${Number(fundMonth.slice(5))}月` : "";
-  const rows = [["零用金申請表"], [],
-    ["所屬月份", monthLabel],
-    ["目前實際剩餘金額", fund - spent],
-    ["上月請領金額", Number(state.last_month_claim || 0)],
-    ["明細合計（未放款，全部月份）", spent],
-    ["本月明細合計", list.reduce((s, c) => s + c.amount, 0)], [],
-    ["日期", "明細", "憑證號碼", "金額", "證明", "狀態"]];
-  for (const c of list)
-    rows.push([c.date, c.detail, c.voucher || "", c.amount, c.proof ? "已給" : "未給", FUND_STATUS[c.status]]);
-  rows.push([], ["本月合計", list.reduce((s, c) => s + c.amount, 0)]);
-  const csv = "\uFEFF" + rows.map((r) => r.map(escCsv).join(",")).join("\r\n");
+  const roc = (ym) => `${Number(ym.slice(0, 4)) - 1911}/${Number(ym.slice(5))}月`;
+  const rocDate = (d) => `${Number(d.slice(0, 4)) - 1911}/${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+  const taxOf = (c) => (c.voucher && c.voucher !== "收據" && c.voucher !== "繳費證明")
+    ? Math.round(c.amount / 21) : 0;
+  const total = list.reduce((s2, c) => s2 + c.amount, 0);
+  const taxTotal = list.reduce((s2, c) => s2 + taxOf(c), 0);
+  // styles: 0 default, 1 title, 2 month, 3 header, 4 center, 5 money, 6 total-label, 7 total-money, 8 label, 9 big-money, 10 right-gray
+  const rowsXml = [];
+  const cell = (ref, val, style, isNum) =>
+    `<c r="${ref}" s="${style}"${isNum ? "" : ' t="inlineStr"'}>${isNum ? `<v>${val}</v>` : `<is><t>${esc(val)}</t></is>`}</c>`;
+  rowsXml.push(`<row r="1" ht="36" customHeight="1">${cell("A1", roc(fundMonth), 2)}${cell("B1", "零用金請款單－明新安居", 1)}</row>`);
+  rowsXml.push(`<row r="2" ht="24" customHeight="1">${cell("A2", "請款人：黃浚易", 0)}${cell("F2", `共 ${list.length} 筆`, 10)}</row>`);
+  rowsXml.push(`<row r="3" ht="26" customHeight="1">${["日　期", "摘　要", "支　出", "營業稅", "合　計", "憑證"].map((t, i) => cell("ABCDEF"[i] + "3", t, 3)).join("")}</row>`);
+  list.forEach((c, i) => {
+    const r = 4 + i, tax = taxOf(c);
+    const detail = (c.person ? c.person + "・" : "") + c.detail;
+    rowsXml.push(`<row r="${r}" ht="22" customHeight="1">` +
+      cell("A" + r, rocDate(c.date), 4) + cell("B" + r, detail, 0) +
+      cell("C" + r, c.amount - tax, 5, true) +
+      (tax ? cell("D" + r, tax, 5, true) : cell("D" + r, "－", 4)) +
+      cell("E" + r, c.amount, 5, true) + cell("F" + r, c.proof ? "✓" : "", 4) + `</row>`);
+  });
+  const tr = 4 + list.length;
+  rowsXml.push(`<row r="${tr}" ht="28" customHeight="1">${cell("B" + tr, "合　計", 6)}${cell("C" + tr, total - taxTotal, 7, true)}${taxTotal ? cell("D" + tr, taxTotal, 7, true) : cell("D" + tr, "－", 6)}${cell("E" + tr, total, 7, true)}</row>`);
+  rowsXml.push(`<row r="${tr + 1}" ht="28" customHeight="1">${cell("A" + (tr + 1), "零用金保管", 8)}${cell("B" + (tr + 1), fund, 9, true)}${cell("C" + (tr + 1), "本期請款", 8)}${cell("D" + (tr + 1), total, 9, true)}</row>`);
+  rowsXml.push(`<row r="${tr + 2}" ht="26" customHeight="1">${cell("A" + (tr + 2), "核　准", 3)}${cell("B" + (tr + 2), "會　計", 3)}${cell("D" + (tr + 2), "工地主管", 3)}${cell("E" + (tr + 2), "申請人", 3)}</row>`);
+  rowsXml.push(`<row r="${tr + 3}" ht="60" customHeight="1"></row>`);
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<pageSetup paperSize="9" orientation="portrait" fitToPage="1"/>
+<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5"/>
+<cols><col min="1" max="1" width="15"/><col min="2" max="2" width="46"/><col min="3" max="3" width="15"/><col min="4" max="4" width="12"/><col min="5" max="5" width="15"/><col min="6" max="6" width="9"/></cols>
+<sheetData>${rowsXml.join("")}</sheetData>
+<mergeCells count="4"><mergeCell ref="B1:F1"/><mergeCell ref="A2:E2"/><mergeCell ref="D${tr + 1}:F${tr + 1}"/><mergeCell ref="E${tr + 2}:F${tr + 2}"/></mergeCells>
+</worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="&quot;$&quot;#,##0"/></numFmts>
+<fonts count="4"><font><sz val="12"/><name val="微軟正黑體"/></font><font><b/><sz val="18"/><name val="微軟正黑體"/></font><font><b/><sz val="14"/><name val="微軟正黑體"/></font><font><color rgb="FF888888"/><sz val="11"/><name val="微軟正黑體"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCEEE2"/></patternFill></fill></fills>
+<borders count="2"><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border><border><left style="medium"/><right style="medium"/><top style="medium"/><bottom style="medium"/></border></borders>
+<cellXfs count="11">
+<xf fontId="0" fillId="0" borderId="0" applyFont="1" applyBorder="1"><alignment vertical="center"/></xf>
+<xf fontId="1" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="0" fillId="0" borderId="0" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="0" fillId="0" borderId="0" numFmtId="164" applyFont="1" applyBorder="1" applyNumberFormat="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="3" borderId="1" numFmtId="164" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf fontId="2" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="0" borderId="1" numFmtId="165" applyFont="1" applyBorder="1" applyNumberFormat="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="3" fillId="0" borderId="0" applyFont="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>
+</cellXfs></styleSheet>`;
+  const files = {
+    "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="零用金請款單" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    "xl/worksheets/sheet1.xml": sheet,
+    "xl/styles.xml": styles,
+  };
+  const blob = zipStore(files);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `零用金申請表-${isoDate(new Date())}.csv`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `零用金請款單-${roc(fundMonth)}.xlsx`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
+
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const crcTable = [];
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c >>> 0;
+  }
+  const crc32 = (bytes) => {
+    let c = 0xFFFFFFFF;
+    for (const b of bytes) c = crcTable[(c ^ b) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+  const parts = [], central = [];
+  let offset = 0;
+  for (const [name, content] of Object.entries(files)) {
+    const nameBytes = enc.encode(name), data = enc.encode(content), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true);
+    head.setUint16(6, 0x0800, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, nameBytes.length, true);
+    parts.push(new Uint8Array(head.buffer), nameBytes, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cenSize = central.reduce((s2, p) => s2 + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  const count = Object.keys(files).length;
+  end.setUint16(8, count, true); end.setUint16(10, count, true);
+  end.setUint32(12, cenSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)],
+    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
 function openFundForm(c) {
   editingFundId = c ? c.id : null;
   $("fundFormTitle").textContent = c ? "修改請領" : "新增請領";

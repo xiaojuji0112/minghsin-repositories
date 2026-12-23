@@ -505,3 +505,17 @@ html, body { min-height:100dvh; }
 .people-pick.on { background:var(--green); border-color:var(--green); color:#fff; font-weight:800; }
 
 .ann-comment-time { color:var(--muted); font-size:12px; }
+
+@media (max-width:640px){
+  .fund-table { font-size:12px; width:100%; }
+  .fund-table th, .fund-table td { padding:10px 3px; }
+  .fund-table th:nth-child(1), .fund-table td:nth-child(1) { width:40px; }
+  .fund-table th:nth-child(2), .fund-table td:nth-child(2) { width:78px; }
+  .fund-table th:nth-child(3), .fund-table td:nth-child(3) { width:68px; padding-left:3px; word-break:break-all; }
+  .fund-table th:nth-child(4), .fund-table td:nth-child(4) { width:54px; }
+  .fund-table th:nth-child(5), .fund-table td:nth-child(5) { width:28px; text-align:center; }
+  .fund-table th:nth-child(6), .fund-table td:nth-child(6) { width:48px; }
+  .fund-table th:nth-child(7), .fund-table td:nth-child(7) { width:64px; }
+  .fund-table .mini-btn { padding:4px 6px; font-size:12px; }
+  .fund-badge { padding:2px 6px; font-size:11px; }
+}

@@ -1758,7 +1758,13 @@ function pushSupported() {
 async function refreshPushBtn() {
   const btn = $("pushEnableBtn");
   if (!btn) return;
-  if (!pushSupported() || !me()) { btn.classList.add("hidden"); return; }
+  if (!me()) { btn.classList.add("hidden"); return; }
+  if (!pushSupported()) {
+    btn.textContent = "手機通知需從主畫面圖示開啟（iOS 16.4 以上）";
+    btn.disabled = true;
+    btn.classList.remove("hidden");
+    return;
+  }
   if (Notification.permission === "granted") {
     btn.textContent = "🔔 手機通知已開啟";
     btn.disabled = true;

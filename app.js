@@ -1310,7 +1310,7 @@ function exportFund() {
   const cell = (ref, val, style, isNum) =>
     `<c r="${ref}" s="${style}"${isNum ? "" : ' t="inlineStr"'}>${isNum ? `<v>${val}</v>` : `<is><t>${esc(val)}</t></is>`}</c>`;
   rowsXml.push(`<row r="1" ht="36" customHeight="1">${cell("A1", roc(fundMonth), 2)}${cell("B1", "零用金請款單－明新安居", 1)}</row>`);
-  rowsXml.push(`<row r="2" ht="24" customHeight="1">${cell("A2", "請款人：黃浚易", 0)}${cell("F2", `共 ${list.length} 筆`, 10)}</row>`);
+  rowsXml.push(`<row r="2" ht="24" customHeight="1">${cell("A2", "請款人：黃浚易", 0)}${["B","C","D","E"].map((c2) => cell(c2 + "2", "", 0)).join("")}${cell("F2", `共 ${list.length} 筆`, 10)}</row>`);
   rowsXml.push(`<row r="3" ht="26" customHeight="1">${["日　期", "摘　要", "支　出", "營業稅", "合　計", "憑證"].map((t, i) => cell("ABCDEF"[i] + "3", t, 3)).join("")}</row>`);
   list.forEach((c, i) => {
     const r = 4 + i, tax = taxOf(c);
@@ -1319,22 +1319,22 @@ function exportFund() {
       cell("A" + r, rocDate(c.date), 4) + cell("B" + r, detail, 0) +
       cell("C" + r, c.amount - tax, 5, true) +
       (tax ? cell("D" + r, tax, 5, true) : cell("D" + r, "－", 4)) +
-      cell("E" + r, c.amount, 5, true) + cell("F" + r, c.proof ? "✓" : "", 4) + `</row>`);
+      cell("E" + r, c.amount, 5, true) + cell("F" + r, c.voucher || "", 4) + `</row>`);
   });
   const tr = 4 + list.length;
-  rowsXml.push(`<row r="${tr}" ht="28" customHeight="1">${cell("B" + tr, "合　計", 6)}${cell("C" + tr, total - taxTotal, 7, true)}${taxTotal ? cell("D" + tr, taxTotal, 7, true) : cell("D" + tr, "－", 6)}${cell("E" + tr, total, 7, true)}</row>`);
-  rowsXml.push(`<row r="${tr + 1}" ht="28" customHeight="1">${cell("A" + (tr + 1), "零用金保管", 8)}${cell("B" + (tr + 1), fund, 9, true)}${cell("C" + (tr + 1), "本期請款", 8)}${cell("D" + (tr + 1), total, 9, true)}</row>`);
-  rowsXml.push(`<row r="${tr + 2}" ht="26" customHeight="1">${cell("A" + (tr + 2), "核　准", 3)}${cell("B" + (tr + 2), "會　計", 3)}${cell("D" + (tr + 2), "工地主管", 3)}${cell("E" + (tr + 2), "申請人", 3)}</row>`);
-  rowsXml.push(`<row r="${tr + 3}" ht="60" customHeight="1"></row>`);
+  rowsXml.push(`<row r="${tr}" ht="28" customHeight="1">${cell("A" + tr, "", 6)}${cell("B" + tr, "合　計", 6)}${cell("C" + tr, total - taxTotal, 7, true)}${taxTotal ? cell("D" + tr, taxTotal, 7, true) : cell("D" + tr, "－", 6)}${cell("E" + tr, total, 7, true)}${cell("F" + tr, "", 6)}</row>`);
+  rowsXml.push(`<row r="${tr + 1}" ht="28" customHeight="1">${cell("A" + (tr + 1), "零用金保管", 8)}${cell("B" + (tr + 1), fund, 9, true)}${cell("C" + (tr + 1), "本期請款", 8)}${cell("D" + (tr + 1), total, 9, true)}${cell("E" + (tr + 1), "", 8)}${cell("F" + (tr + 1), "", 8)}</row>`);
+  rowsXml.push(`<row r="${tr + 2}" ht="26" customHeight="1">${cell("A" + (tr + 2), "核　准", 3)}${cell("B" + (tr + 2), "會　計", 3)}${cell("C" + (tr + 2), "工地主管", 3)}${cell("D" + (tr + 2), "", 3)}${cell("E" + (tr + 2), "申請人", 3)}${cell("F" + (tr + 2), "", 3)}</row>`);
+  rowsXml.push(`<row r="${tr + 3}" ht="60" customHeight="1">${["A","B","C","D","E","F"].map((c2) => cell(c2 + (tr + 3), "", 0)).join("")}</row>`);
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
 <dimension ref="A1:F${tr + 3}"/>
 <sheetViews><sheetView workbookViewId="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>
 <sheetFormatPr baseColWidth="8" defaultRowHeight="15"/>
-<cols><col min="1" max="1" width="15" customWidth="1"/><col min="2" max="2" width="46" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="9" customWidth="1"/></cols>
+<cols><col min="1" max="1" width="15" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/><col min="5" max="5" width="15" customWidth="1"/><col min="6" max="6" width="17" customWidth="1"/></cols>
 <sheetData>${rowsXml.join("")}</sheetData>
-<mergeCells count="4"><mergeCell ref="B1:F1"/><mergeCell ref="A2:E2"/><mergeCell ref="D${tr + 1}:F${tr + 1}"/><mergeCell ref="E${tr + 2}:F${tr + 2}"/></mergeCells>
+<mergeCells count="7"><mergeCell ref="B1:F1"/><mergeCell ref="A2:E2"/><mergeCell ref="D${tr + 1}:F${tr + 1}"/><mergeCell ref="C${tr + 2}:D${tr + 2}"/><mergeCell ref="E${tr + 2}:F${tr + 2}"/><mergeCell ref="C${tr + 3}:D${tr + 3}"/><mergeCell ref="E${tr + 3}:F${tr + 3}"/></mergeCells>
 <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
 <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;

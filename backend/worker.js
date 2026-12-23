@@ -130,7 +130,7 @@ async function state(db, me = null) {
   const todoAssignees = me ? (await db.prepare(
     "SELECT todo_id, username, status FROM todo_assignees ORDER BY todo_id, username").all()).results : [];
   const fundClaims = me && me.role === "admin" ? (await db.prepare(
-    "SELECT id, date, person, detail, amount, proof, status, author, voucher FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
+    "SELECT id, date, person, detail, amount, proof, status, author, voucher, source_claim_id FROM fund_claims ORDER BY date DESC, id DESC").all()).results : [];
   const assetItems = me ? (await db.prepare(
     "SELECT id, category, name, brand, model, spec, photos, note, author FROM asset_items ORDER BY category, id").all()).results : [];
   const assetUnits = me ? (await db.prepare(
@@ -662,6 +662,29 @@ export default {
           await setSetting(db, "last_month_claim", String(lastMonth));
         await audit(db, me.username, "設定零用金實際剩餘", "", String(amount));
         return json({ ok: true });
+      }
+      if (path === "/api/fund-import" && req.method === "POST") {
+        if (!isAdminUser) return adminOnly();
+        const body = await req.json().catch(() => ({}));
+        const ids = Array.isArray(body.claim_ids)
+          ? [...new Set(body.claim_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 100) : [];
+        if (!ids.length) return err("請至少選一筆");
+        let added = 0;
+        for (const id of ids) {
+          const c = await db.prepare(
+            `SELECT c.id, c.date, c.detail, c.amount, c.proof_given, c.voucher, p.name AS person
+             FROM claims c LEFT JOIN people p ON p.id=c.person_id
+             WHERE c.id=? AND c.claimed=1`).bind(id).first();
+          if (!c) continue;
+          const dup = await db.prepare("SELECT id FROM fund_claims WHERE source_claim_id=?").bind(id).first();
+          if (dup) continue;
+          await db.prepare(
+            "INSERT INTO fund_claims(date,person,detail,amount,proof,status,author,voucher,source_claim_id) VALUES(?,?,?,?,?,1,?,?,?)")
+            .bind(c.date, c.person || "", c.detail, c.amount, c.proof_given ? 1 : 0, me.username, c.voucher || "", id).run();
+          added++;
+        }
+        await audit(db, me.username, "匯入零用金請款", "", `共 ${added} 筆`);
+        return json({ ok: true, added });
       }
       if (path === "/api/fund-claims" && req.method === "POST") {
         if (!isAdminUser) return adminOnly();

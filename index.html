@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=162">
+<link rel="stylesheet" href="style.css?v=165">
 </head>
 <body>
 <header class="topbar">
@@ -260,12 +260,22 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h2 style="margin:0">要請款的明細</h2>
         <button id="fundExportBtn" class="chip-btn" type="button">匯出表單</button>
+        <button id="fundImportBtn" class="chip-btn" type="button" style="background:var(--green);color:#fff;border:0">加入明細</button>
         <button id="fundOpenBtn" class="chip-btn" type="button" style="background:var(--orange);color:#fff;border:0">＋ 新增請領</button>
       </div>
       <div class="table-wrap"><table id="fundTable" class="fund-table"></table></div>
       <div id="fundTotalRow" style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--border);font-weight:800"></div>
     </div>
   </section>
+  <div id="fundImportSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <button id="fundImportClose" class="sheet-close" type="button">✕</button>
+      <h2 style="margin-bottom:6px">加入明細</h2>
+      <p class="hint">以下為已勾「已請款」、尚未匯入的項目</p>
+      <div id="fundImportList"></div>
+      <button id="fundImportSubmit" class="primary-btn" type="button">加入零用金表單</button>
+    </div>
+  </div>
   <div id="accountSheet" class="sheet-backdrop hidden">
     <div class="sheet">
       <button id="accountClose" class="sheet-close" type="button">✕</button>
@@ -594,6 +604,6 @@
   </div>
 </div>
 
-<script src="app.js?v=164"></script>
+<script src="app.js?v=165"></script>
 </body>
 </html>

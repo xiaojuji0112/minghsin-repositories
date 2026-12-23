@@ -1187,7 +1187,7 @@ function renderFund() {
   const rows = list.map((c) => {
     const canEdit = isAdmin() || (me() && c.author === me().username);
     return `<tr><td>${esc(c.date.slice(5).replace("-", "/"))}</td>
-      <td>${esc(c.detail)}</td><td>${esc(c.voucher || "")}</td><td style="font-weight:700">$${fmt(c.amount)}</td>
+      <td>${esc(c.person ? c.person + "・" + c.detail : c.detail)}</td><td>${esc(c.voucher || "")}</td><td style="font-weight:700">$${fmt(c.amount)}</td>
       <td style="text-align:center">${c.proof ? "✓" : '<span style="color:var(--red);font-weight:800">未給</span>'}</td>
       <td style="text-align:center"><span class="fund-badge s${c.status}">${c.status === 1 ? "未放款" : FUND_STATUS[c.status]}</span></td>
       <td style="white-space:nowrap">${canEdit ? `<button type="button" class="mini-btn" data-fund-edit="${c.id}">修改</button>
@@ -1823,3 +1823,48 @@ if ("serviceWorker" in navigator) {
     .then((reg) => reg.update())
     .catch(() => {});
 }
+
+// ---- 從零用金管理匯入 ----
+function fundImportCandidates() {
+  const imported = new Set((state.fund_claims || []).map((c) => c.source_claim_id).filter(Boolean));
+  const nameOf = (pid) => ((state.people || []).find((p) => p.id === pid) || {}).name || "";
+  return (state.claims || []).filter((c) => c.claimed && !imported.has(c.id))
+    .map((c) => ({ ...c, person: nameOf(c.person_id) }));
+}
+function renderFundImport() {
+  const list = fundImportCandidates();
+  $("fundImportList").innerHTML = list.length ? list.map((c) =>
+    `<label class="fund-import-row">
+      <input type="checkbox" data-fund-import="${c.id}" checked>
+      <span class="fund-import-main"><b>${esc(c.person)}・${esc(c.detail)}</b>
+      <small>${esc(c.date.slice(5).replace("-", "/"))}${c.voucher ? "・" + esc(c.voucher) : ""}</small></span>
+      <b>$${fmt(c.amount)}</b>
+    </label>`).join("")
+    : `<div class="empty">目前沒有已請款、待匯入的項目</div>`;
+  updateFundImportBtn();
+  document.querySelectorAll("[data-fund-import]").forEach((el) =>
+    el.addEventListener("change", updateFundImportBtn));
+}
+function updateFundImportBtn() {
+  const list = fundImportCandidates();
+  const checked = [...document.querySelectorAll("[data-fund-import]:checked")].map((el) => Number(el.dataset.fundImport));
+  const total = list.filter((c) => checked.includes(c.id)).reduce((s, c) => s + c.amount, 0);
+  $("fundImportSubmit").textContent = `加入零用金表單（已選 ${checked.length} 筆・$${fmt(total)}）`;
+  $("fundImportSubmit").disabled = !checked.length;
+}
+$("fundImportBtn").addEventListener("click", () => { renderFundImport(); $("fundImportSheet").classList.remove("hidden"); });
+$("fundImportClose").addEventListener("click", () => $("fundImportSheet").classList.add("hidden"));
+let fundImporting = false;
+$("fundImportSubmit").addEventListener("click", async () => {
+  if (fundImporting) return;
+  const ids = [...document.querySelectorAll("[data-fund-import]:checked")].map((el) => Number(el.dataset.fundImport));
+  if (!ids.length) return;
+  fundImporting = true;
+  try {
+    const r = await api("/api/fund-import", { method: "POST", body: JSON.stringify({ claim_ids: ids }) });
+    $("fundImportSheet").classList.add("hidden");
+    await loadState();
+    alert(`已加入 ${r.added} 筆到零用金表單`);
+  } catch (e) { alert(e.message); }
+  fundImporting = false;
+});

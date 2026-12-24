@@ -119,7 +119,7 @@ async function state(db, me = null) {
   const announcements = (await db.prepare(
     "SELECT id, title, body, author, category, views, images, created_at, updated_at FROM announcements ORDER BY id DESC").all()).results;
   const annComments = me ? (await db.prepare(
-    "SELECT id, ann_id, author, body, created_at FROM ann_comments ORDER BY id").all()).results : [];
+    "SELECT id, ann_id, author, body, image, created_at FROM ann_comments ORDER BY id").all()).results : [];
   // Contacts contain phone numbers: only logged-in users receive them.
   const contacts = me ? (await db.prepare(
     "SELECT id, name, phone, title, note, category, person, landline FROM contacts ORDER BY category, sort, id").all()).results : [];
@@ -776,14 +776,15 @@ export default {
       if (annCommentMatch && req.method === "POST") {
         const body = await req.json().catch(() => ({}));
         const text = cleanText(body.body, 500);
-        if (!text) return err("請輸入留言");
+        const image = typeof body.image === "string" && body.image.startsWith("data:image/") && body.image.length <= 400000 ? body.image : "";
+        if (!text && !image) return err("請輸入留言");
         const ann = await db.prepare("SELECT id, title, author FROM announcements WHERE id=?")
           .bind(Number(annCommentMatch[1])).first();
         if (!ann) return err("找不到這則公告", 404);
-        const r = await db.prepare("INSERT INTO ann_comments(ann_id,author,body) VALUES(?,?,?)")
-          .bind(Number(annCommentMatch[1]), me.username, text).run();
+        const r = await db.prepare("INSERT INTO ann_comments(ann_id,author,body,image) VALUES(?,?,?,?)")
+          .bind(Number(annCommentMatch[1]), me.username, text, image).run();
         ctx.waitUntil(pushTo(db, [ann.author],
-          { title: "明新工務所・公告留言", body: `${me.username}：${text}` }, me.username));
+          { title: "明新工務所・公告留言", body: `${me.username}：${text || "傳了一張照片"}` }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
       const commentMatch = path.match(/^\/api\/ann-comments\/(\d+)$/);

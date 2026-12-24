@@ -556,3 +556,6 @@ html, body { min-height:100dvh; }
 .ann-img-preview .pv { position:relative; }
 .ann-img-preview img { width:84px; height:84px; object-fit:cover; border-radius:10px; }
 .ann-img-preview button { position:absolute; top:-6px; right:-6px; width:24px; height:24px; border-radius:50%; border:0; background:#ff5a4e; color:#fff; cursor:pointer; }
+
+.ann-comment-img { max-width:220px; max-height:220px; border-radius:10px; margin-top:6px; cursor:pointer; }
+.comment-photo-btn { cursor:pointer; display:inline-flex; align-items:center; }

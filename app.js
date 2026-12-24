@@ -650,11 +650,12 @@ function renderBoard() {
         <button type="button" data-ann-edit="${a.id}">修改</button>
         <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
       <div class="ann-comments">
-        ${comments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}
+        ${comments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}${c.image ? `<br><img class="ann-comment-img" src="${c.image}" alt="" data-ann-img="${c.image}">` : ""}
           ${(isAdmin() || (me() && c.author === me().username))
             ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</span><span class="ann-comment-time">${commentTime(c)}</span></div>`).join("")}
         ${me() ? `<div class="ann-comment-form">
           <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
+          <label class="mini-btn comment-photo-btn">📷<input type="file" accept="image/*" hidden data-comment-photo="${a.id}"></label>
           <button type="button" class="mini-btn" data-comment-send="${a.id}">送出</button>
         </div>` : ""}
       </div>
@@ -668,6 +669,13 @@ function renderBoard() {
     el.addEventListener("click", () => sendComment(Number(el.dataset.commentSend))));
   document.querySelectorAll("[data-comment-input]").forEach((el) =>
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") sendComment(Number(el.dataset.commentInput)); }));
+  document.querySelectorAll("[data-comment-photo]").forEach((el) =>
+    el.addEventListener("change", async () => {
+      const f = el.files[0]; if (!f) return;
+      commentPhotos[Number(el.dataset.commentPhoto)] = await compressPhoto(f);
+      el.closest(".ann-comment-form").querySelector("[data-comment-input]").placeholder = "已選照片，輸入留言或直接送出";
+      el.value = "";
+    }));
   document.querySelectorAll("[data-comment-del]").forEach((el) =>
     el.addEventListener("click", async () => {
       if (!confirm("確定刪除這則留言？")) return;
@@ -677,15 +685,17 @@ function renderBoard() {
 }
 
 const sendingComments = new Set();
+const commentPhotos = {};
 async function sendComment(annId) {
   if (sendingComments.has(annId)) return;
   const input = document.querySelector(`[data-comment-input="${annId}"]`);
   const text = input.value.trim();
-  if (!text) return;
+  const image = commentPhotos[annId] || "";
+  if (!text && !image) return;
   sendingComments.add(annId);
-  input.value = "";
+  input.value = ""; delete commentPhotos[annId];
   try {
-    await api(`/api/announcements/${annId}/comments`, { method: "POST", body: JSON.stringify({ body: text }) });
+    await api(`/api/announcements/${annId}/comments`, { method: "POST", body: JSON.stringify({ body: text, image }) });
     await loadState();
   } catch (e) { alert(e.message); }
   sendingComments.delete(annId);
@@ -1743,6 +1753,7 @@ $("sheetLogoutBtn").addEventListener("click", doLogout);
 
 if (!token()) { renderAdmin(); setLocked(true); }
 loadState().catch((e) => setStatus("homeStatus", "載入失敗：" + e.message, "error"));
+
 
 /* ---------- 資產管理 ---------- */
 const ASSET_CATS = [

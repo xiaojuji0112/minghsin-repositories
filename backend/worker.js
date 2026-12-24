@@ -168,6 +168,27 @@ export default {
         return json(await state(db, me));
       }
 
+      if (path === "/api/version" && req.method === "GET") {
+        const me = await authContext(req, db);
+        if (!me) return err("需要登入", 401);
+        const r = await db.prepare(`SELECT
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(name)),0)||'-'||COALESCE(SUM(LENGTH(COALESCE(avatar,''))),0) FROM people) a,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(amount),0) FROM transactions) b,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(amount),0)||'-'||COALESCE(SUM(claimed),0)||'-'||COALESCE(SUM(proof_given),0) FROM claims) c,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(title)+LENGTH(COALESCE(body,''))+LENGTH(COALESCE(images,''))),0) FROM announcements) d,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(body)+LENGTH(COALESCE(image,''))),0) FROM ann_comments) e,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(name)+LENGTH(COALESCE(phone,''))),0) FROM contacts) f,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(title)),0) FROM events) g,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0) FROM todos) h,
+          (SELECT COUNT(*)||'-'||COALESCE(SUM(status),0) FROM todo_assignees) i,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(amount),0)||'-'||COALESCE(SUM(status),0) FROM fund_claims) j,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0) FROM asset_items) k,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0)||'-'||COALESCE(SUM(LENGTH(COALESCE(photos,''))),0) FROM asset_units) l,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0) FROM asset_logs) m,
+          (SELECT COALESCE(GROUP_CONCAT(key||'='||value,';'),'') FROM settings WHERE key IN ('petty_fund','last_month_claim','fund_months')) n,
+          (SELECT COUNT(*)||'-'||COALESCE(MAX(id),0) FROM accounts) o`).first();
+        return json({ version: Object.values(r).join("|") });
+      }
       if (path === "/api/audit" && req.method === "GET") {
         const me = await authContext(req, db);
         if (!me || me.role !== "admin") return err("需要管理員權限", 403);

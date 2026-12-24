@@ -42,9 +42,42 @@ function setGlow(pct) {
   if (!f) return;
   f.style.width = pct + "%"; h.style.left = pct + "%"; t.textContent = Math.round(pct) + "%";
 }
+function hideGlow() {
+  const o = $("loadingOverlay");
+  if (o) { o.classList.add("done"); setTimeout(() => o.remove(), 400); }
+}
+const cacheKey = () => "mm_cache_" + (storeGet("mm_username") || "admin");
+function saveCache(version) {
+  try {
+    const c = { ...state }; delete c.audit_log;
+    localStorage.setItem(cacheKey(), JSON.stringify({ version, state: c }));
+  } catch (e) { /* 空間不足就不用快取 */ }
+}
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(cacheKey()) || "null"); } catch (e) { return null; }
+}
 async function loadState() {
   const showGlow = firstLoad;
   let glowTimer = null, glowPct = 0;
+  // 本機快取：先顯示手機裡的舊資料，只向系統問有沒有新資料
+  if (showGlow && token()) {
+    const cached = readCache();
+    if (cached && cached.state && cached.state.me) {
+      state = cached.state;
+      // 進度條照跑，只是快取命中時跑得快
+      let p = 0;
+      const fast = setInterval(() => { p = Math.min(100, p + 22); setGlow(p); if (p >= 100) clearInterval(fast); }, 90);
+      setLocked(false); renderAll(); firstLoad = false;
+      setTimeout(hideGlow, 550);
+      try {
+        const v = await api("/api/version");
+        if (v.version === cached.version) return; // 沒新資料，不用整包抓
+        state = await api("/api/state");
+        renderAll(); saveCache(v.version);
+      } catch (e) { /* 檢查失敗就先用快取 */ }
+      return;
+    }
+  }
   if (showGlow) {
     glowTimer = setInterval(() => { glowPct = Math.min(90, glowPct + Math.random() * 14); setGlow(glowPct); }, 180);
   }
@@ -65,9 +98,10 @@ async function loadState() {
   }
   setLocked(!state.me && !state.setup_required ? true : !state.me);
   renderAll();
+  if (state.me) api("/api/version").then((v) => saveCache(v.version)).catch(() => {});
   if (showGlow) {
     clearInterval(glowTimer); setGlow(100); firstLoad = false;
-    setTimeout(() => { const o = $("loadingOverlay"); if (o) { o.classList.add("done"); setTimeout(() => o.remove(), 400); } }, 250);
+    setTimeout(hideGlow, 250);
   }
 }
 
@@ -1742,6 +1776,7 @@ $("changePasswordBtn").addEventListener("click", async () => {
 });
 async function doLogout() {
   try { await api("/api/logout", { method: "POST", body: "{}" }); } catch {}
+  try { localStorage.removeItem(cacheKey()); } catch (e) {}
   storeDel("mm_admin_token");
   storeDel("mm_username");
   storeDel("mm_role");

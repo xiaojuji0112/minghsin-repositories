@@ -126,8 +126,7 @@ async function state(db, me = null) {
   const setupRequired = !(await getSetting(db, "admin_password_hash"));
   const events = me ? (await db.prepare(
     "SELECT id, date, title, note, category, author, people FROM events ORDER BY date, id").all()).results : [];
-  const auditLog = me && me.role === "admin" ? (await db.prepare(
-    "SELECT id, actor, action, target, detail, created_at FROM audit_log ORDER BY id DESC LIMIT 200").all()).results : [];
+  const auditLog = []; // 操作紀錄改點進去才載入（/api/audit），進站不抓
   const todos = me ? (await db.prepare(
     "SELECT id, title, note, due, author FROM todos ORDER BY due, id").all()).results : [];
   const todoAssignees = me ? (await db.prepare(
@@ -169,6 +168,13 @@ export default {
         return json(await state(db, me));
       }
 
+      if (path === "/api/audit" && req.method === "GET") {
+        const me = await authContext(req, db);
+        if (!me || me.role !== "admin") return err("需要管理員權限", 403);
+        const rows = (await db.prepare(
+          "SELECT id, actor, action, target, detail, created_at FROM audit_log ORDER BY id DESC LIMIT 200").all()).results;
+        return json({ audit_log: rows });
+      }
       if (path === "/api/setup" && req.method === "POST") {
         if (await getSetting(db, "admin_password_hash")) return err("管理員密碼已設定", 409);
         if (await rateLimited(db, ip)) return err("嘗試次數過多，請 10 分鐘後再試", 429);

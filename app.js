@@ -36,7 +36,18 @@ function setLocked(locked) {
   document.body.classList.toggle("locked", locked);
   if (locked) $("loginSheet").classList.remove("hidden");
 }
+let firstLoad = true;
+function setGlow(pct) {
+  const f = $("glowFill"), h = $("glowHead"), t = $("glowPct");
+  if (!f) return;
+  f.style.width = pct + "%"; h.style.left = pct + "%"; t.textContent = Math.round(pct) + "%";
+}
 async function loadState() {
+  const showGlow = firstLoad;
+  let glowTimer = null, glowPct = 0;
+  if (showGlow) {
+    glowTimer = setInterval(() => { glowPct = Math.min(90, glowPct + Math.random() * 14); setGlow(glowPct); }, 180);
+  }
   try {
     state = await api("/api/state");
   } catch (e) {
@@ -47,12 +58,17 @@ async function loadState() {
       state.me = null;
       renderAdmin();
       setLocked(true);
+      if (showGlow) { clearInterval(glowTimer); firstLoad = false; const o = $("loadingOverlay"); if (o) o.remove(); }
       return;
     }
     throw e;
   }
   setLocked(!state.me && !state.setup_required ? true : !state.me);
   renderAll();
+  if (showGlow) {
+    clearInterval(glowTimer); setGlow(100); firstLoad = false;
+    setTimeout(() => { const o = $("loadingOverlay"); if (o) { o.classList.add("done"); setTimeout(() => o.remove(), 400); } }, 250);
+  }
 }
 
 function setStatus(id, msg, kind = "") {
@@ -1614,7 +1630,11 @@ $("annOpenBtn").addEventListener("click", () => { resetAnnForm(); $("annSheet").
 document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
   btn.addEventListener("click", () => {
     const t = btn.dataset.adminTab;
-    if (t === "audit") { auditPage = 0; renderAudit(); currentSection = "audit"; showView(); return; }
+    if (t === "audit") { auditPage = 0; currentSection = "audit"; showView();
+      $("auditList").innerHTML = '<p class="muted">載入中…</p>';
+      api("/api/audit").then((d) => { state.audit_log = d.audit_log || []; renderAudit(); })
+        .catch(() => { $("auditList").innerHTML = '<p class="muted">載入失敗，請再試一次</p>'; });
+      return; }
     document.querySelectorAll("[data-admin-tab]").forEach((b) => b.classList.toggle("active", b === btn));
     document.querySelectorAll("[data-admin-panel]").forEach((pn) =>
       pn.classList.toggle("hidden", pn.dataset.adminPanel !== t));

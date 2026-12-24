@@ -540,3 +540,12 @@ html, body { min-height:100dvh; }
   .fund-head-btns { justify-content:flex-start; }
   .fund-head-btns .chip-btn { flex:1; white-space:nowrap; padding:9px 4px; }
 }
+
+#loadingOverlay { position:fixed; inset:0; z-index:200; background:#141619; display:flex; align-items:center; justify-content:center; transition:opacity .35s; }
+#loadingOverlay.done { opacity:0; pointer-events:none; }
+.loading-box { width:min(78vw,420px); text-align:center; }
+.loading-text { color:#f2f2f2; font-size:17px; font-weight:700; letter-spacing:2px; margin-bottom:22px; }
+.glow-track { position:relative; height:6px; border-radius:99px; background:#2a2e34; }
+#glowFill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#2e7fd9,#5db2ff); transition:width .2s; }
+#glowHead { position:absolute; top:50%; left:0%; width:14px; height:14px; border-radius:50%; background:#cfe8ff; box-shadow:0 0 14px 6px rgba(93,178,255,.85); transform:translate(-50%,-50%); transition:left .2s; }
+#glowPct { color:#9aa0a6; font-size:14px; margin-top:14px; }

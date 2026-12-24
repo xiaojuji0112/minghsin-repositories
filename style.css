@@ -101,7 +101,7 @@ td.editable:active { background: #3a2c1c; }
 .panel h2 { font-size: 18px; margin-bottom: 12px; }
 .field { display: block; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
 .field input, .field select, .text-input {
-  display: block; width: 100%; margin-top: 5px; padding: 11px 12px;
+  display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 11px 12px;
   border: 1px solid var(--border); border-radius: 12px; font-size: 16px; background: var(--card); color: var(--text);
 }
 .field-row { display: flex; gap: 10px; align-items: end; }
@@ -182,7 +182,7 @@ td.editable:active { background: #3a2c1c; }
 .check { display: flex; align-items: center; gap: 7px; font-size: 16px; cursor: pointer; }
 .check input { width: 21px; height: 21px; accent-color: var(--green); }
 .field textarea {
-  display: block; width: 100%; margin-top: 5px; padding: 11px 12px;
+  display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 11px 12px;
   border: 1px solid var(--border); border-radius: 12px; font-size: 16px;
   background: var(--card); color: var(--text); font-family: inherit; resize: vertical;
 }
@@ -264,7 +264,7 @@ body.locked #loginClose { display: none; }
 @media (max-width: 640px) {
   #calPanel .field-row { flex-direction: column; }
   #calPanel .field-row .field { width: 100%; }
-  input[type="date"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+  input[type="date"], input[type="month"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
   .field { min-width: 0; }
 }
 .todo-reminder { background:#33291d; border:1px solid #5a4326; color:#f0a35e; border-radius:12px; padding:11px 13px; font-weight:800; margin-bottom:12px; cursor:pointer; }

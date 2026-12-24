@@ -655,7 +655,7 @@ function renderBoard() {
             ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</span><span class="ann-comment-time">${commentTime(c)}</span></div>`).join("")}
         ${me() ? `<div class="ann-comment-form">
           <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
-          <label class="mini-btn comment-photo-btn">📷<input type="file" accept="image/*" hidden data-comment-photo="${a.id}"></label>
+          <label class="mini-btn comment-photo-btn">＋<input type="file" accept="image/*" hidden data-comment-photo="${a.id}"></label>
           <button type="button" class="mini-btn" data-comment-send="${a.id}">送出</button>
         </div>` : ""}
       </div>

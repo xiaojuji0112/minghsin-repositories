@@ -605,12 +605,14 @@ async function deleteClaim(id) {
 
 /* ---------- bulletin board （布告欄） ---------- */
 let editingAnnId = null;
+let annImageData = [];
 
 function resetAnnForm() {
   editingAnnId = null;
   $("boardFormTitle").textContent = "發布公告";
   $("annSubmit").textContent = "發布公告";
   $("annTitle").value = ""; $("annBody").value = ""; $("annCategory").value = "一般公告";
+  annImageData = []; $("annImages").value = ""; renderAnnImgPreview();
   setStatus("annStatus", "");
 }
 
@@ -639,6 +641,7 @@ function renderBoard() {
         <span class="ann-date">${esc(annDate(a))}</span></div>
       <h3>${esc(a.title)}</h3>
       ${a.body ? `<div class="ann-body">${esc(a.body)}</div>` : ""}
+      ${annImagesHtml(a)}
       <div class="ann-foot">
         <span class="ann-author"><span class="ann-avatar">${esc((a.author || "?").slice(-1))}</span>${esc(a.author || "")}</span>
         <span class="ann-stats"><span>💬 留言 ${comments.length}</span></span>
@@ -687,6 +690,18 @@ async function sendComment(annId) {
   } catch (e) { alert(e.message); }
   sendingComments.delete(annId);
 }
+function annImagesHtml(a) {
+  let imgs = [];
+  try { imgs = JSON.parse(a.images || "[]"); } catch (e) { imgs = []; }
+  if (!Array.isArray(imgs) || !imgs.length) return "";
+  return `<div class="ann-images">${imgs.map((src) => `<img src="${src}" alt="" data-ann-img="${src}">`).join("")}</div>`;
+}
+function renderAnnImgPreview() {
+  $("annImgPreview").innerHTML = annImageData.map((src, i) =>
+    `<span class="pv"><img src="${src}" alt=""><button type="button" data-ann-img-del="${i}">✕</button></span>`).join("");
+  document.querySelectorAll("[data-ann-img-del]").forEach((el) =>
+    el.addEventListener("click", () => { annImageData.splice(Number(el.dataset.annImgDel), 1); renderAnnImgPreview(); }));
+}
 function editAnn(id) {
   const a = (state.announcements || []).find((x) => x.id === id);
   if (!a) return;
@@ -696,6 +711,9 @@ function editAnn(id) {
   $("annTitle").value = a.title;
   $("annBody").value = a.body || "";
   $("annCategory").value = a.category || "一般公告";
+  try { annImageData = JSON.parse(a.images || "[]"); } catch (e) { annImageData = []; }
+  if (!Array.isArray(annImageData)) annImageData = [];
+  $("annImages").value = ""; renderAnnImgPreview();
   setStatus("annStatus", "");
   $("annSheet").classList.remove("hidden");
 }
@@ -703,7 +721,7 @@ function editAnn(id) {
 async function submitAnn() {
   const title = $("annTitle").value.trim();
   if (!title) { setStatus("annStatus", "請輸入公告標題", "error"); return; }
-  const body = { title, body: $("annBody").value.trim(), category: $("annCategory").value };
+  const body = { title, body: $("annBody").value.trim(), category: $("annCategory").value, images: annImageData };
   $("annSubmit").disabled = true;
   try {
     if (editingAnnId)
@@ -1612,6 +1630,15 @@ $("claimSheet").addEventListener("click", (e) => {
 $("claimSubmit").addEventListener("click", submitClaim);
 $("claimCancel").addEventListener("click", resetClaimForm);
 $("annSubmit").addEventListener("click", submitAnn);
+$("annImages").addEventListener("change", async (e) => {
+  for (const f of [...e.target.files].slice(0, 4 - annImageData.length))
+    annImageData.push(await compressPhoto(f));
+  e.target.value = ""; renderAnnImgPreview();
+});
+document.addEventListener("click", (e) => {
+  const img = e.target.closest("[data-ann-img]");
+  if (img) window.open(img.src, "_blank");
+});
 $("contactSearch").addEventListener("input", renderContacts);
 document.querySelectorAll("[data-contact-cat]").forEach((b) =>
   b.addEventListener("click", () => { contactCat = b.dataset.contactCat; resetContactForm(); renderContacts(); }));

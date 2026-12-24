@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=170">
+<link rel="stylesheet" href="style.css?v=171">
 </head>
 <body>
 <header class="topbar">
@@ -517,6 +517,10 @@
     <label class="field">內容
       <textarea id="annBody" rows="6" maxlength="2000" placeholder="公告內容"></textarea>
     </label>
+    <label class="field">圖片（最多 4 張）
+      <input id="annImages" type="file" accept="image/*" multiple>
+    </label>
+    <div id="annImgPreview" class="ann-img-preview"></div>
     <button id="annSubmit" class="primary-btn" type="button">發布公告</button>
     <p id="annStatus" class="status"></p>
   </div>
@@ -609,6 +613,6 @@
 </div>
 
 <div id="loadingOverlay"><div class="loading-box"><div class="loading-text">資料載入中 請稍後</div><div class="glow-track"><div id="glowFill"></div><div id="glowHead"></div></div><div id="glowPct">0%</div></div></div>
-<script src="app.js?v=178"></script>
+<script src="app.js?v=179"></script>
 </body>
 </html>

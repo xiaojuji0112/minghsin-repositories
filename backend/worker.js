@@ -117,7 +117,7 @@ async function state(db, me = null) {
   const claims = (await db.prepare(
     "SELECT id, person_id, date, detail, amount, proof_given, claimed, created_by, voucher FROM claims ORDER BY date DESC, id DESC").all()).results;
   const announcements = (await db.prepare(
-    "SELECT id, title, body, author, category, views, created_at, updated_at FROM announcements ORDER BY id DESC").all()).results;
+    "SELECT id, title, body, author, category, views, images, created_at, updated_at FROM announcements ORDER BY id DESC").all()).results;
   const annComments = me ? (await db.prepare(
     "SELECT id, ann_id, author, body, created_at FROM ann_comments ORDER BY id").all()).results : [];
   // Contacts contain phone numbers: only logged-in users receive them.
@@ -503,8 +503,9 @@ export default {
         if (!title) return err("請輸入公告標題");
         const cats = ["一般公告","工地通知","安全宣導","活動訊息"];
         const cat = cats.includes(body.category) ? body.category : "一般公告";
-        const r = await db.prepare("INSERT INTO announcements(title,body,author,category) VALUES(?,?,?,?)")
-          .bind(title, cleanText(body.body, 2000), me.username, cat).run();
+        const imgs = Array.isArray(body.images) ? body.images.filter((x) => typeof x === "string" && x.startsWith("data:image/") && x.length <= 400000).slice(0, 4) : [];
+        const r = await db.prepare("INSERT INTO announcements(title,body,author,category,images) VALUES(?,?,?,?,?)")
+          .bind(title, cleanText(body.body, 2000), me.username, cat, JSON.stringify(imgs)).run();
         ctx.waitUntil(pushToAll(db, { title: "明新工務所・" + cat, body: title }, me.username));
         return json({ ok: true, id: r.meta.last_row_id });
       }
@@ -525,8 +526,9 @@ export default {
         if (!title) return err("請輸入公告標題");
         const cats = ["一般公告","工地通知","安全宣導","活動訊息"];
         const cat = cats.includes(body.category) ? body.category : "一般公告";
-        await db.prepare("UPDATE announcements SET title=?, body=?, category=?, updated_at=datetime('now') WHERE id=?")
-          .bind(title, cleanText(body.body, 2000), cat, Number(annMatch[1])).run();
+        const imgs = Array.isArray(body.images) ? body.images.filter((x) => typeof x === "string" && x.startsWith("data:image/") && x.length <= 400000).slice(0, 4) : [];
+        await db.prepare("UPDATE announcements SET title=?, body=?, category=?, images=?, updated_at=datetime('now') WHERE id=?")
+          .bind(title, cleanText(body.body, 2000), cat, JSON.stringify(imgs), Number(annMatch[1])).run();
         return json({ ok: true });
       }
 

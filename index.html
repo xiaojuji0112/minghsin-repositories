@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=168">
+<link rel="stylesheet" href="style.css?v=169">
 </head>
 <body>
 <header class="topbar">
@@ -257,12 +257,12 @@
       <p id="fundAdminStatus" class="status" style="width:100%"></p>
     </div>
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0">要請款的明細</h2>
+      <div class="fund-head">
+        <h2 style="margin:0">要請款的明細</h2><div class="fund-head-btns">
         <button id="fundExportBtn" class="chip-btn" type="button">匯出表單</button>
         <button id="fundImportBtn" class="chip-btn" type="button" style="background:var(--green);color:#fff;border:0">加入明細</button>
         <button id="fundBatchBtn" class="chip-btn" type="button">批量操作</button>
-        <button id="fundOpenBtn" class="chip-btn" type="button" style="background:var(--orange);color:#fff;border:0">＋ 新增請領</button>
+        <button id="fundOpenBtn" class="chip-btn" type="button" style="background:var(--orange);color:#fff;border:0">＋ 新增請領</button></div>
       </div>
       <div id="fundMonths" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"></div>
       <div id="fundBatchBar" class="hidden"></div>

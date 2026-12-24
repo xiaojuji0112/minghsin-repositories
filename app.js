@@ -67,8 +67,9 @@ async function loadState() {
       // 進度條照跑，只是快取命中時跑得快
       let p = 0;
       const fast = setInterval(() => { p = Math.min(100, p + 22); setGlow(p); if (p >= 100) clearInterval(fast); }, 90);
-      setLocked(false); renderAll(); firstLoad = false;
+      setLocked(false); firstLoad = false;
       setTimeout(hideGlow, 550);
+      try { renderAll(); } catch (e) { hideGlow(); throw e; }
       try {
         const v = await api("/api/version");
         if (v.version === cached.version) return; // 沒新資料，不用整包抓
@@ -94,10 +95,14 @@ async function loadState() {
       if (showGlow) { clearInterval(glowTimer); firstLoad = false; const o = $("loadingOverlay"); if (o) o.remove(); }
       return;
     }
+    if (showGlow) { clearInterval(glowTimer); firstLoad = false; hideGlow(); }
     throw e;
   }
   setLocked(!state.me && !state.setup_required ? true : !state.me);
-  renderAll();
+  try { renderAll(); } catch (e) {
+    if (showGlow) { clearInterval(glowTimer); firstLoad = false; hideGlow(); }
+    throw e;
+  }
   if (state.me) api("/api/version").then((v) => saveCache(v.version)).catch(() => {});
   if (showGlow) {
     clearInterval(glowTimer); setGlow(100); firstLoad = false;

@@ -656,7 +656,13 @@ function resetAnnForm() {
 }
 
 let boardCat = "全部";
-function annDate(a) { return String(a.created_at || "").slice(5, 16).replace("T", " "); }
+function annDate(a) {
+  const t = Date.parse(String(a.created_at || "").replace(" ", "T") + "Z");
+  if (isNaN(t)) return "";
+  const d = new Date(t + 8 * 3600000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
 function commentTime(c) {
   const t = Date.parse(String(c.created_at || "").replace(" ", "T") + "Z");
   if (isNaN(t)) return "";

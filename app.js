@@ -111,6 +111,14 @@ async function loadState() {
 
 function setStatus(id, msg, kind = "") {
   const el = $(id); el.textContent = msg; el.className = "status " + kind;
+  if (kind === "ok" && msg) showToast("✓ " + msg);
+}
+let toastTimer = null;
+function showToast(msg) {
+  const t = $("toastBar"); if (!t) return;
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
 /* ---------- home ---------- */
@@ -2099,7 +2107,7 @@ function ensurePushBtn() {
     btn.addEventListener("click", async () => {
       try {
         const perm = await Notification.requestPermission();
-        if (perm === "granted") { await subscribePush(); alert("手機通知已開啟"); }
+        if (perm === "granted") { await subscribePush(); showToast("✓ 手機通知已開啟"); }
         else alert("沒有允許通知，之後可在手機設定裡開啟");
       } catch (e) { alert("開啟失敗：" + e.message); }
       refreshPushBtn();
@@ -2189,7 +2197,7 @@ $("fundImportSubmit").addEventListener("click", async () => {
     const r = await api("/api/fund-import", { method: "POST", body: JSON.stringify({ claim_ids: ids, claim_month: fundMonth && fundMonth !== "all" ? fundMonth : isoDate(new Date()).slice(0, 7) }) });
     $("fundImportSheet").classList.add("hidden");
     await loadState();
-    alert(`已加入 ${r.added} 筆到零用金表單`);
+    showToast(`✓ 已加入 ${r.added} 筆到零用金表單`);
   } catch (e) { alert(e.message); }
   fundImporting = false;
 });

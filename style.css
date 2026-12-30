@@ -633,3 +633,28 @@ html, body { min-height:100dvh; }
 @media (prefers-reduced-motion: reduce) {
   .sheet-backdrop:not(.hidden), .sheet-backdrop:not(.hidden) .sheet { animation: none; }
 }
+
+/* 按鈕回彈＋Toast 提示（2026-12-30） */
+.primary-btn, .chip-btn, .person-card, .todo-card, .overview-row,
+.seg, .top-nav-btn, .admin-btn, .cal-today-btn {
+  transition: transform .15s cubic-bezier(.34,1.56,.64,1);
+  -webkit-tap-highlight-color: transparent;
+}
+.primary-btn:active, .chip-btn:active, .seg:active,
+.top-nav-btn:active, .admin-btn:active, .cal-today-btn:active { transform: scale(.94); }
+.person-card:active, .todo-card:active, .overview-row:active { transform: scale(.985); }
+#toastBar {
+  position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px); z-index: 60;
+  background: #1f2a3a; border: 1px solid rgba(46,127,217,.55); color: #fff;
+  padding: 12px 22px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  opacity: 0; pointer-events: none; white-space: nowrap; max-width: 92vw;
+  overflow: hidden; text-overflow: ellipsis;
+  transition: opacity .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 14px 32px -10px rgba(0,0,0,.7);
+}
+#toastBar.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .primary-btn, .chip-btn, .person-card, .todo-card, .overview-row,
+  .seg, .top-nav-btn, .admin-btn, .cal-today-btn, #toastBar { transition: none; }
+}

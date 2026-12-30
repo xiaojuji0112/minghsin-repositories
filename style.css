@@ -115,13 +115,6 @@ td.editable:active { background: #3a2c1c; }
   font-weight: 800; padding: 13px; border-radius: 14px; cursor: pointer;
 }
 .primary-btn:disabled { opacity: .55; }
-.bottom-nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: flex; background: var(--card); border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.nav-btn { flex: 1; border: 0; background: transparent; padding: 14px 0 12px; font-size: 15px; color: var(--muted); cursor: pointer; }
-.nav-btn.active { font-weight: 800; }
 .hidden { display: none !important; }
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45);
@@ -289,8 +282,6 @@ body.locked #loginClose { display: none; }
 .todo-people { display:flex; flex-wrap:wrap; gap:8px; margin-top:7px; }
 .todo-people label { display:flex; align-items:center; gap:6px; background:#33373d; border-radius:999px; padding:7px 12px; font-size:14px; color:var(--text); cursor:pointer; }
 .todo-people input { width:17px; height:17px; accent-color:var(--green); }
-.bottom-nav .nav-btn { font-size:13px; }
-@media (max-width:640px){ .bottom-nav .nav-btn { font-size:12px; padding:8px 1px; } }
 .top-nav-btn { background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:999px; padding:9px 16px; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap; }
 .top-nav-btn.active { background:var(--orange); }
 .fund-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
@@ -364,10 +355,7 @@ body.locked #loginClose { display: none; }
   display:flex; align-items:center; justify-content:center; }
 .sheet-close:active { background:rgba(255,255,255,.18); }
 
-@media (max-width:640px){
-  .bottom-nav .nav-btn { font-size:13px; padding:10px 1px 8px; }
-  .nav-btn .nav-ico, .nav-btn svg { width:26px; height:26px; }
-}
+@media (max-width:640px){ .nav-btn .nav-ico, .nav-btn svg { width:26px; height:26px; } }
 
 html, body { min-height:100dvh; }
 
@@ -436,9 +424,6 @@ html, body { min-height:100dvh; }
   display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; }
 .ann-stats { display:flex; gap:16px; }
 
-.bottom-nav .nav-btn { display:flex; flex-direction:column; align-items:center; gap:3px; }
-.bottom-nav .nav-btn svg { width:24px; height:24px; }
-.nav-btn.active { color:#4da3ff; box-shadow:inset 0 -3px 0 var(--orange); }
 
 .cal-nav { display:flex; gap:8px; align-items:center; }
 .cal-nav-btn { width:38px; height:38px; border-radius:50%; border:1px solid var(--border);
@@ -559,3 +544,34 @@ html, body { min-height:100dvh; }
 
 .ann-comment-img { max-width:220px; max-height:220px; border-radius:10px; margin-top:6px; cursor:pointer; }
 .comment-photo-btn { cursor:pointer; display:inline-flex; align-items:center; }
+
+/* 底下導覽列：浮動膠囊＋滑動藥丸（2026-12-30） */
+.bottom-nav {
+  position: fixed; left: 14px; right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  max-width: 720px; margin: 0 auto; z-index: 20;
+  display: flex; padding: 7px;
+  background: rgba(30,33,39,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: 0 16px 36px -12px rgba(0,0,0,.65);
+}
+.nav-pill {
+  position: absolute; top: 7px; bottom: 7px; left: 7px; width: 0;
+  background: rgba(46,127,217,.22); border: 1px solid rgba(46,127,217,.55);
+  border-radius: 999px; pointer-events: none;
+  transition: left .38s cubic-bezier(.34,1.4,.64,1), width .38s cubic-bezier(.34,1.4,.64,1), opacity .25s;
+}
+.bottom-nav .nav-btn {
+  flex: 1; position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border: 0; background: transparent; padding: 8px 1px 6px;
+  font-size: 13px; color: var(--muted); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: color .25s;
+}
+.bottom-nav .nav-btn svg { width: 24px; height: 24px; transition: transform .35s cubic-bezier(.34,1.8,.64,1); }
+.bottom-nav .nav-btn.active { color: #4da3ff; font-weight: 800; }
+.bottom-nav .nav-btn.active svg { transform: translateY(-2px) scale(1.15); }
+.bottom-nav .nav-btn:active svg { transform: scale(.88); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill, .bottom-nav .nav-btn svg { transition: none; }
+}

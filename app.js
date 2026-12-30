@@ -1605,9 +1605,19 @@ function renderAll() { renderHome(); renderMonth(); renderAdmin(); renderClaims(
 /* ---------- wiring ---------- */
 let currentSection = "board";
 let currentMealTab = "home";
+function moveNavPill() {
+  const pill = $("navPill"); if (!pill) return;
+  const active = document.querySelector(".nav-btn.active");
+  if (!active) { pill.style.opacity = "0"; return; }
+  pill.style.opacity = "1";
+  pill.style.left = active.offsetLeft + "px";
+  pill.style.width = active.offsetWidth + "px";
+}
+window.addEventListener("resize", moveNavPill);
 function showView() {
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.section === currentSection));
+  requestAnimationFrame(moveNavPill);
   $("mealTabs").classList.toggle("hidden", currentSection !== "meal");
   document.querySelectorAll("[data-meal-tab]").forEach((b) =>
     b.classList.toggle("active", b.dataset.mealTab === currentMealTab));

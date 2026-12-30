@@ -9,7 +9,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
   background: var(--bg); color: var(--text);
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
 .topbar {
   position: sticky; top: 0; z-index: 20; background:#17191c;
@@ -547,16 +547,13 @@ html, body { min-height:100dvh; }
 
 /* 底下導覽列：浮動膠囊＋滑動藥丸（2026-12-30） */
 .bottom-nav {
-  position: fixed; left: 14px; right: 14px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  max-width: 720px; margin: 0 auto; z-index: 20;
-  display: flex; padding: 7px;
-  background: rgba(30,33,39,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border); border-radius: 999px;
-  box-shadow: 0 16px 36px -12px rgba(0,0,0,.65);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+  background: #1e2126;
+  border-top: 1px solid var(--border);
 }
 .nav-pill {
-  position: absolute; top: 7px; bottom: 7px; left: 7px; width: 0;
+  position: absolute; top: 7px; bottom: calc(7px + env(safe-area-inset-bottom)); left: 10px; width: 0;
   background: rgba(46,127,217,.22); border: 1px solid rgba(46,127,217,.55);
   border-radius: 999px; pointer-events: none;
   transition: left .38s cubic-bezier(.34,1.4,.64,1), width .38s cubic-bezier(.34,1.4,.64,1), opacity .25s;

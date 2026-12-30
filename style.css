@@ -572,3 +572,11 @@ html, body { min-height:100dvh; }
 @media (prefers-reduced-motion: reduce) {
   .nav-pill, .bottom-nav .nav-btn svg { transition: none; }
 }
+
+/* 下拉刷新（2026-12-30） */
+#ptrBar {
+  height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  color: #4da3ff; font-size: 14px; font-weight: 700; transition: height .25s;
+}
+#ptrBar .spin { display: inline-block; animation: ptrspin .8s linear infinite; }
+@keyframes ptrspin { to { transform: rotate(360deg); } }

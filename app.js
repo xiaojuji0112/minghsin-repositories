@@ -2180,3 +2180,35 @@ $("fundBatchBtn").addEventListener("click", () => {
   if (!fundBatchMode) fundSelected.clear();
   renderFund();
 });
+
+/* ---------- 下拉刷新 ---------- */
+(function () {
+  let startY = null, pulling = false, refreshing = false;
+  const bar = () => $("ptrBar"), txt = () => $("ptrText");
+  const sheetOpen = () => !!document.querySelector(".sheet-backdrop:not(.hidden)");
+  document.addEventListener("touchstart", (e) => {
+    if (refreshing || window.scrollY > 0 || sheetOpen() || !token()) { startY = null; return; }
+    startY = e.touches[0].clientY; pulling = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (startY === null || refreshing) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0) { if (pulling) { bar().style.height = "0"; pulling = false; } return; }
+    pulling = true;
+    const h = Math.min(dy * 0.45, 72);
+    bar().style.height = h + "px";
+    txt().textContent = h >= 52 ? "放開刷新" : "下拉刷新";
+  }, { passive: true });
+  document.addEventListener("touchend", async () => {
+    if (startY === null || refreshing) return;
+    const h = parseInt(bar().style.height) || 0;
+    startY = null; pulling = false;
+    if (h < 52) { bar().style.height = "0"; return; }
+    refreshing = true;
+    bar().style.height = "44px";
+    txt().innerHTML = '<span class="spin">↻</span> 刷新中…';
+    try { await loadState(); txt().textContent = "✓ 已更新"; }
+    catch (e) { txt().textContent = "刷新失敗，請稍後再試"; }
+    setTimeout(() => { bar().style.height = "0"; refreshing = false; }, 600);
+  }, { passive: true });
+})();

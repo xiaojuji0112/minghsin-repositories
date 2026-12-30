@@ -689,10 +689,10 @@ html, body { min-height:100dvh; }
 .todo-due.today { background: rgba(232,134,42,.16); border: 1px solid rgba(232,134,42,.55); border-radius: 999px; padding: 3px 10px; }
 
 /* 數字翻牌（2026-12-30） */
-.summary .odo-digit, .odo-digit { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; font-size: inherit; opacity: 1; }
-.odo-strip { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.22,1,.36,1); }
-.summary .odo-strip span, .odo-strip span { display: block; height: 1.15em; line-height: 1.15em; text-align: center; font-size: inherit; opacity: 1; }
-.summary .odo-comma, .odo-comma { display: inline-block; line-height: 1.15em; font-size: inherit; opacity: 1; }
+.summary .odo-digit, .odo-digit { display: inline-block !important; height: 1.15em; overflow: hidden; vertical-align: bottom; font-size: inherit !important; opacity: 1 !important; }
+.summary .odo-strip, .odo-strip { display: flex !important; flex-direction: column; font-size: inherit !important; opacity: 1 !important; transition: transform .9s cubic-bezier(.22,1,.36,1); }
+.summary .odo-strip span, .odo-strip span { display: block !important; height: 1.15em; line-height: 1.15em; text-align: center; font-size: inherit !important; opacity: 1 !important; }
+.summary .odo-comma, .odo-comma { display: inline-block !important; line-height: 1.15em; font-size: inherit !important; opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) { .odo-strip { transition: none; } }
 
 /* 成功打勾 Toast（2026-12-30） */

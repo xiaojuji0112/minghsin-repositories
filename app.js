@@ -691,6 +691,7 @@ function commentTime(c) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
+const annExpanded = new Set();
 function renderBoard() {
   $("annOpenBtn").classList.toggle("hidden", !me());
   const cats = ["全部", "一般公告", "工地通知", "安全宣導", "活動訊息"];
@@ -702,11 +703,16 @@ function renderBoard() {
   $("boardList").innerHTML = list.length ? list.map((a) => {
     const cat = a.category || "一般公告";
     const comments = (state.ann_comments || []).filter((c) => c.ann_id === a.id);
+    const expanded = annExpanded.has(a.id);
+    const longBody = a.body && (a.body.length > 90 || a.body.split("\n").length > 3);
+    const shownComments = expanded ? comments : comments.slice(-2);
+    const hiddenCount = comments.length - shownComments.length;
     return `<article class="ann-card cat-${cat}">
       <div class="ann-top"><span class="ann-tag">${esc(cat)}</span>
         <span class="ann-date">${esc(annDate(a))}</span></div>
       <h3>${esc(a.title)}</h3>
-      ${a.body ? `<div class="ann-body">${esc(a.body)}</div>` : ""}
+      ${a.body ? `<div class="ann-body${longBody && !expanded ? " ann-clamp" : ""}">${esc(a.body)}</div>` : ""}
+      ${(longBody || hiddenCount > 0) ? `<button type="button" class="ann-expand" data-ann-expand="${a.id}">${expanded ? "收起" : "展開全文" + (hiddenCount > 0 ? `（還有 ${hiddenCount} 則留言）` : "")}</button>` : ""}
       ${annImagesHtml(a)}
       <div class="ann-foot">
         <span class="ann-author"><span class="ann-avatar">${esc((a.author || "?").slice(-1))}</span>${esc(a.author || "")}</span>
@@ -716,7 +722,7 @@ function renderBoard() {
         <button type="button" data-ann-edit="${a.id}">修改</button>
         <button type="button" class="del" data-ann-del="${a.id}">刪除</button></div>` : ""}
       <div class="ann-comments">
-        ${comments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}${c.image ? `<br><img class="ann-comment-img" src="${c.image}" alt="" data-ann-img="${c.image}">` : ""}
+        ${shownComments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}${c.image ? `<br><img class="ann-comment-img" src="${c.image}" alt="" data-ann-img="${c.image}">` : ""}
           ${(isAdmin() || (me() && c.author === me().username))
             ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</span><span class="ann-comment-time">${commentTime(c)}</span></div>`).join("")}
         ${me() ? `<div class="ann-comment-form">
@@ -727,6 +733,12 @@ function renderBoard() {
       </div>
     </article>`;
   }).join("") : `<div class="empty">目前沒有公告</div>`;
+  document.querySelectorAll("[data-ann-expand]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const id = Number(el.dataset.annExpand);
+      if (annExpanded.has(id)) annExpanded.delete(id); else annExpanded.add(id);
+      renderBoard();
+    }));
   document.querySelectorAll("[data-ann-edit]").forEach((el) =>
     el.addEventListener("click", () => editAnn(Number(el.dataset.annEdit))));
   document.querySelectorAll("[data-ann-del]").forEach((el) =>

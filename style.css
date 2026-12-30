@@ -661,3 +661,12 @@ html, body { min-height:100dvh; }
   .primary-btn, .chip-btn, .person-card, .todo-card, .overview-row,
   .seg, .top-nav-btn, .admin-btn, .cal-today-btn, #toastBar { transition: none; }
 }
+
+/* 布告欄長公告收起（2026-12-30） */
+.ann-clamp {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ann-expand {
+  border: 0; background: transparent; color: #4da3ff; font-size: 14px; font-weight: 700;
+  padding: 6px 0 2px; cursor: pointer;
+}

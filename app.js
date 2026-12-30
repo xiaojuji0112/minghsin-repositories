@@ -1220,13 +1220,14 @@ function renderTodos() {
   $("todoList").innerHTML = list.length ? list.map((t) => {
     const replied = t.asg.filter((a) => a.status >= 1).length;
     const dueCls = t.allDone ? "" : t.due < today ? "overdue" : t.due === today ? "today" : "";
+    const overdueDays = Math.round((new Date(today) - new Date(t.due)) / 86400000);
     const dueTxt = t.allDone ? t.due.slice(5).replace("-", "/")
-      : t.due < today ? `已逾期・${t.due.slice(5).replace("-", "/")}`
+      : t.due < today ? `已逾期 ${overdueDays} 天・${t.due.slice(5).replace("-", "/")}`
       : t.due === today ? `今天到期・${t.due.slice(5).replace("-", "/")}`
       : `期限 ${t.due.slice(5).replace("-", "/")}`;
     const myAsg = me() ? t.asg.find((a) => a.username === me().username) : null;
     const canEdit = isAdmin() || (me() && t.author === me().username);
-    return `<article class="todo-card ${t.allDone ? "done" : ""}">
+    return `<article class="todo-card ${t.allDone ? "done" : dueCls ? "todo-" + dueCls : ""}">
       <div class="todo-head"><div class="todo-title">${esc(t.title)}</div>
       <div class="todo-due ${dueCls}">${dueTxt}</div></div>
       <div class="todo-meta">${t.note ? esc(t.note) + " ・ " : ""}建立者：${esc(t.author || "")} ・ 進度 ${replied}/${t.asg.length} 已回覆${t.allDone ? " ・ 全部完成 ✓" : ""}</div>

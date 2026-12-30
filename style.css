@@ -271,7 +271,7 @@ body.locked #loginClose { display: none; }
 .todo-meta { color:var(--muted); font-size:13px; margin:5px 0 10px; }
 .todo-chips { display:flex; flex-wrap:wrap; gap:7px; }
 .todo-chip { border-radius:999px; padding:6px 11px; font-size:13px; font-weight:700; }
-.todo-chip.s0 { background:#3a2321; color:#ff8a80; }
+.todo-chip.s0 { background:#3a2321; color:#ff8a80; border:1px solid rgba(255,90,78,.65); }
 .todo-chip.s1 { background:#2e3238; color:#f2c94c; }
 .todo-chip.s2 { background:#1e3a2a; color:#2e7fd9; }
 .todo-mybtns { display:flex; gap:8px; margin-top:12px; }
@@ -678,3 +678,9 @@ html, body { min-height:100dvh; }
 }
 .fab-btn:active { transform: scale(.88) rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .fab-btn { transition: none; } }
+
+/* 待辦逾期醒目（2026-12-30） */
+.todo-card.todo-overdue { border-left: 5px solid #ff5a4e; background: linear-gradient(90deg, rgba(255,90,78,.10), var(--card) 45%); }
+.todo-card.todo-today { border-left: 5px solid #e8862a; background: linear-gradient(90deg, rgba(232,134,42,.10), var(--card) 45%); }
+.todo-due.overdue { background: rgba(255,90,78,.16); border: 1px solid rgba(255,90,78,.55); border-radius: 999px; padding: 3px 10px; }
+.todo-due.today { background: rgba(232,134,42,.16); border: 1px solid rgba(232,134,42,.55); border-radius: 999px; padding: 3px 10px; }

@@ -1115,8 +1115,8 @@ function renderCalendar() {
     const red = wd === 0 || wd === 6 || holiday;
     const evs = byDate.get(iso) || [];
     html += `<div class="cal-cell ${d.getMonth() !== m ? "other" : ""} ${iso === today ? "today" : ""} ${iso === calSelected ? "selected" : ""}" data-cal-date="${iso}">
-      <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}${evs.length ? `<span class="cal-dot"></span>` : ""}${holiday ? ` <span class="cal-holiday">${holiday}</span>` : ""}</div>
-      ${evs.slice(0,2).map((e) => `<div class="cal-event">${/^\d{2}:\d{2}$/.test(e.note||"") ? esc(e.note) + " " : ""}${esc(e.title)}</div>`).join("")}
+      <div class="cal-day ${red ? "weekend" : ""}">${d.getDate()}</div>
+      ${evs.length ? `<span class="cal-dot"></span>` : ""}
     </div>`;
   }
   $("calGrid").innerHTML = html;

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="明新工務所">
 <meta name="theme-color" content="#14532d">
-<link rel="stylesheet" href="style.css?v=176">
+<link rel="stylesheet" href="style.css?v=177">
 </head>
 <body>
 <header class="topbar">
@@ -46,6 +46,10 @@
       </div>
     </div>
 
+    <div id="monthStats" class="month-stats">
+      <div class="month-stat"><span>本月儲值</span><strong id="monthIn" class="pos-text">—</strong></div>
+      <div class="month-stat"><span>本月扣餐費</span><strong id="monthOut" class="neg-text2">—</strong></div>
+    </div>
     <div id="peopleList" class="people-list"></div>
     <p id="homeStatus" class="status"></p>
   </section>
@@ -609,6 +613,6 @@
 </div>
 
 <div id="loadingOverlay"><div class="loading-box"><div class="loading-text">資料載入中 請稍後</div><div class="glow-track"><div id="glowFill"></div><div id="glowHead"></div></div><div id="glowPct">0%</div></div></div>
-<script src="app.js?v=191"></script>
+<script src="app.js?v=192"></script>
 </body>
 </html>

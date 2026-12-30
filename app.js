@@ -135,6 +135,16 @@ function renderHome() {
   $("negativeCount").dataset.num = negCount;
   $("negativeCount").textContent = negCount + " 人";
 
+  const now = new Date(Date.now() + 8 * 3600 * 1000);
+  const ym = now.getUTCFullYear() + "-" + String(now.getUTCMonth() + 1).padStart(2, "0");
+  let monthIn = 0, monthOut = 0;
+  (state.transactions || []).forEach((t) => {
+    if (!String(t.date).startsWith(ym) || isBonusTx(t)) return;
+    if (t.amount > 0) monthIn += t.amount; else monthOut += -t.amount;
+  });
+  $("monthIn").textContent = "$" + fmt(monthIn);
+  $("monthOut").textContent = "$" + fmt(monthOut);
+
   const list = [...people].sort((a, b) => a.balance - b.balance);
 
   $("peopleList").innerHTML = list.length ? list.map((p) => `

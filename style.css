@@ -605,3 +605,14 @@ html, body { min-height:100dvh; }
   .view.page-enter, .view.page-enter .person-card, .view.page-enter .ann-card,
   .view.page-enter .todo-card, .view.page-enter .overview-row { animation: none; }
 }
+
+/* 餐費本月統計（2026-12-30） */
+.month-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.month-stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+}
+.month-stat span { font-size: 13px; color: var(--muted); }
+.month-stat strong { font-size: 19px; }
+.pos-text { color: #ff5a4e; }
+.neg-text2 { color: #3ecf6e; }

@@ -580,3 +580,28 @@ html, body { min-height:100dvh; }
 }
 #ptrBar .spin { display: inline-block; animation: ptrspin .8s linear infinite; }
 @keyframes ptrspin { to { transform: rotate(360deg); } }
+
+/* 切頁動畫＋卡片進場（2026-12-30，只在換頁時播一次） */
+.view.page-enter { animation: pagein .32s cubic-bezier(.22,1,.36,1); }
+@keyframes pagein { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.view.page-enter .person-card,
+.view.page-enter .ann-card,
+.view.page-enter .todo-card,
+.view.page-enter .overview-row {
+  animation: cardin .42s cubic-bezier(.22,1,.36,1) both;
+}
+.view.page-enter .person-card:nth-child(2), .view.page-enter .ann-card:nth-child(2),
+.view.page-enter .todo-card:nth-child(2), .view.page-enter .overview-row:nth-child(2) { animation-delay: .04s; }
+.view.page-enter .person-card:nth-child(3), .view.page-enter .ann-card:nth-child(3),
+.view.page-enter .todo-card:nth-child(3), .view.page-enter .overview-row:nth-child(3) { animation-delay: .08s; }
+.view.page-enter .person-card:nth-child(4), .view.page-enter .ann-card:nth-child(4),
+.view.page-enter .todo-card:nth-child(4), .view.page-enter .overview-row:nth-child(4) { animation-delay: .12s; }
+.view.page-enter .person-card:nth-child(5), .view.page-enter .ann-card:nth-child(5),
+.view.page-enter .todo-card:nth-child(5), .view.page-enter .overview-row:nth-child(5) { animation-delay: .16s; }
+.view.page-enter .person-card:nth-child(n+6), .view.page-enter .ann-card:nth-child(n+6),
+.view.page-enter .todo-card:nth-child(n+6), .view.page-enter .overview-row:nth-child(n+6) { animation-delay: .2s; }
+@keyframes cardin { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .view.page-enter, .view.page-enter .person-card, .view.page-enter .ann-card,
+  .view.page-enter .todo-card, .view.page-enter .overview-row { animation: none; }
+}

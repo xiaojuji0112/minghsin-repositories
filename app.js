@@ -1646,6 +1646,15 @@ function showView() {
   const viewId = currentSection === "meal" ? "view-" + currentMealTab : "view-" + currentSection;
   document.querySelectorAll(".view").forEach((v) =>
     v.classList.toggle("active", v.id === viewId));
+  if (showView._last !== viewId) {
+    showView._last = viewId;
+    const el = $(viewId);
+    if (el) {
+      el.classList.remove("page-enter"); void el.offsetWidth;
+      el.classList.add("page-enter");
+      setTimeout(() => el.classList.remove("page-enter"), 700);
+    }
+  }
 }
 document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => {

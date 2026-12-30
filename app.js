@@ -5,7 +5,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let state = { people: [], transactions: [], claims: [], announcements: [], contacts: [], events: [], audit_log: [], setup_required: false };
-let sortByBalance = true;
 let monthCursor = new Date(); monthCursor.setDate(1);
 let detailPersonId = null;
 
@@ -132,10 +131,7 @@ function renderHome() {
   $("peopleCount").textContent = people.length + " 人";
   $("negativeCount").textContent = people.filter((p) => p.balance < 0).length + " 人";
 
-  const q = $("searchInput").value.trim();
-  let list = people.filter((p) => !q || p.name.includes(q));
-  if (sortByBalance) list = [...list].sort((a, b) => a.balance - b.balance);
-  $("sortBtn").textContent = sortByBalance ? "餘額低→高" : "原順序";
+  const list = [...people].sort((a, b) => a.balance - b.balance);
 
   $("peopleList").innerHTML = list.length ? list.map((p) => `
     <button type="button" class="person-card ${p.balance < 0 ? "negative" : p.balance > 1000 ? "rich" : ""}"
@@ -1726,8 +1722,6 @@ $("todoClose").addEventListener("click", () => $("todoSheet").classList.add("hid
 $("todoSubmit").addEventListener("click", submitTodo);
 $("todoReminder").addEventListener("click", () => { currentSection = "todos"; showView(); });
 $("annClose").addEventListener("click", () => { resetAnnForm(); $("annSheet").classList.add("hidden"); });
-$("searchInput").addEventListener("input", renderHome);
-$("sortBtn").addEventListener("click", () => { sortByBalance = !sortByBalance; renderHome(); });
 $("prevMonth").addEventListener("click", () => { monthCursor.setMonth(monthCursor.getMonth() - 1); renderMonth(); });
 $("nextMonth").addEventListener("click", () => { monthCursor.setMonth(monthCursor.getMonth() + 1); renderMonth(); });
 $("cellTypeDeduct").addEventListener("click", () => setCellType("deduct"));

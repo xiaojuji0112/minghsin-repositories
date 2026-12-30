@@ -712,7 +712,6 @@ function renderBoard() {
         <span class="ann-date">${esc(annDate(a))}</span></div>
       <h3>${esc(a.title)}</h3>
       ${a.body ? `<div class="ann-body${longBody && !expanded ? " ann-clamp" : ""}">${esc(a.body)}</div>` : ""}
-      ${(longBody || hiddenCount > 0) ? `<button type="button" class="ann-expand" data-ann-expand="${a.id}">${expanded ? "收起" : "展開全文" + (hiddenCount > 0 ? `（還有 ${hiddenCount} 則留言）` : "")}</button>` : ""}
       ${annImagesHtml(a)}
       <div class="ann-foot">
         <span class="ann-author"><span class="ann-avatar">${esc((a.author || "?").slice(-1))}</span>${esc(a.author || "")}</span>
@@ -725,6 +724,7 @@ function renderBoard() {
         ${shownComments.map((c) => `<div class="ann-comment"><span class="ann-comment-main"><b>${esc(c.author)}</b>：${esc(c.body)}${c.image ? `<br><img class="ann-comment-img" src="${c.image}" alt="" data-ann-img="${c.image}">` : ""}
           ${(isAdmin() || (me() && c.author === me().username))
             ? `<button type="button" class="ann-comment-del" data-comment-del="${c.id}">刪除</button>` : ""}</span><span class="ann-comment-time">${commentTime(c)}</span></div>`).join("")}
+        ${(longBody || hiddenCount > 0) ? `<button type="button" class="ann-expand" data-ann-expand="${a.id}">${expanded ? "收起" : "展開全文" + (hiddenCount > 0 ? `（還有 ${hiddenCount} 則留言）` : "")}</button>` : ""}
         ${me() ? `<div class="ann-comment-form">
           <input type="text" maxlength="500" placeholder="留言..." data-comment-input="${a.id}">
           <label class="mini-btn comment-photo-btn">＋<input type="file" accept="image/*" hidden data-comment-photo="${a.id}"></label>

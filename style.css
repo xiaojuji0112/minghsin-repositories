@@ -616,3 +616,20 @@ html, body { min-height:100dvh; }
 .month-stat strong { font-size: 19px; }
 .pos-text { color: #ff5a4e; }
 .neg-text2 { color: #3ecf6e; }
+
+/* 彈窗從底部滑出＋背景淡入模糊（2026-12-30） */
+.sheet-backdrop:not(.hidden) {
+  animation: backdropin .28s ease;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+@keyframes backdropin { from { background: rgba(0,0,0,0); } to { background: rgba(0,0,0,.45); } }
+.sheet-backdrop:not(.hidden) .sheet {
+  animation: sheetup .38s cubic-bezier(.22,1,.36,1);
+}
+@keyframes sheetup { from { transform: translateY(105%); } to { transform: none; } }
+@media (min-width: 641px) {
+  @keyframes sheetup { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-backdrop:not(.hidden), .sheet-backdrop:not(.hidden) .sheet { animation: none; }
+}

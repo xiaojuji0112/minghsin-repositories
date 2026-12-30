@@ -497,7 +497,9 @@ function claimSums(list) {
 
 function renderClaims() {
   const all = claimSums(state.claims || []);
+  $("claimsUnpaid").dataset.num = all.unpaid;
   $("claimsUnpaid").textContent = "$" + fmt(all.unpaid);
+  $("claimsPaid").dataset.num = all.paid;
   $("claimsPaid").textContent = "$" + fmt(all.paid);
   $("claimsPeople").innerHTML = state.people.filter((p) => p.active).map((p) => {
     const list = personClaims(p.id);
@@ -1607,7 +1609,13 @@ let currentSection = "board";
 let currentMealTab = "home";
 /* 餐費數字滾動：點進餐費管理時總額／人數／負餘額從 0 滾到正確數字 */
 function animateMealNumbers() {
-  [["totalBalance", "$", ""], ["peopleCount", "", " 人"], ["negativeCount", "", " 人"]].forEach(([id, pre, suf]) => {
+  animateNumbers([["totalBalance", "$", ""], ["peopleCount", "", " 人"], ["negativeCount", "", " 人"]]);
+}
+function animateClaimsNumbers() {
+  animateNumbers([["claimsUnpaid", "$", ""], ["claimsPaid", "$", ""]]);
+}
+function animateNumbers(list) {
+  list.forEach(([id, pre, suf]) => {
     const el = $(id); if (!el || el.dataset.num === undefined) return;
     const target = Number(el.dataset.num), t0 = performance.now();
     const step = (t) => {
@@ -1643,6 +1651,7 @@ document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => {
     currentSection = btn.dataset.section; showView(); renderFund();
     if (currentSection === "meal") animateMealNumbers();
+    if (currentSection === "claims") animateClaimsNumbers();
   }));
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
@@ -1653,7 +1662,7 @@ $("notifyBtn").addEventListener("click", () => { renderNotify(); refreshPushBtn(
 $("notifyClose").addEventListener("click", () => { $("notifySheet").classList.add("hidden"); markNotifyRead(); });
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 document.querySelectorAll("[data-overview-go]").forEach((btn) =>
-  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); if (currentSection === "meal") animateMealNumbers(); }));
+  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); if (currentSection === "meal") animateMealNumbers(); if (currentSection === "claims") animateClaimsNumbers(); }));
 $("adminBtn").addEventListener("click", () => {
   if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");

@@ -117,6 +117,8 @@ let toastTimer = null;
 function showToast(msg) {
   const t = $("toastBar"); if (!t) return;
   $("toastText").textContent = String(msg).replace(/^✓\s*/, "");
+  const svg = t.querySelector(".toast-check");
+  if (svg) { const clone = svg.cloneNode(true); svg.replaceWith(clone); }
   t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);

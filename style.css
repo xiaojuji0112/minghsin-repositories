@@ -689,10 +689,10 @@ html, body { min-height:100dvh; }
 .todo-due.today { background: rgba(232,134,42,.16); border: 1px solid rgba(232,134,42,.55); border-radius: 999px; padding: 3px 10px; }
 
 /* 數字翻牌（2026-12-30） */
-.odo-digit { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.summary .odo-digit, .odo-digit { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; font-size: inherit; opacity: 1; }
 .odo-strip { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.22,1,.36,1); }
-.odo-strip span { height: 1.15em; line-height: 1.15em; text-align: center; }
-.odo-comma { line-height: 1.15em; }
+.summary .odo-strip span, .odo-strip span { display: block; height: 1.15em; line-height: 1.15em; text-align: center; font-size: inherit; opacity: 1; }
+.summary .odo-comma, .odo-comma { display: inline-block; line-height: 1.15em; font-size: inherit; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .odo-strip { transition: none; } }
 
 /* 成功打勾 Toast（2026-12-30） */

@@ -681,3 +681,10 @@ html, body { min-height:100dvh; }
 .todo-card.todo-today { border-left: 5px solid #e8862a; background: linear-gradient(90deg, rgba(232,134,42,.10), var(--card) 45%); }
 .todo-due.overdue { background: rgba(255,90,78,.16); border: 1px solid rgba(255,90,78,.55); border-radius: 999px; padding: 3px 10px; }
 .todo-due.today { background: rgba(232,134,42,.16); border: 1px solid rgba(232,134,42,.55); border-radius: 999px; padding: 3px 10px; }
+
+/* 數字翻牌（2026-12-30） */
+.odo-digit { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; }
+.odo-strip { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.22,1,.36,1); }
+.odo-strip span { height: 1.15em; line-height: 1.15em; text-align: center; }
+.odo-comma { line-height: 1.15em; }
+@media (prefers-reduced-motion: reduce) { .odo-strip { transition: none; } }

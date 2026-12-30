@@ -1652,10 +1652,28 @@ let currentSection = "board";
 let currentMealTab = "home";
 /* 餐費數字滾動：點進餐費管理時總額／人數／負餘額從 0 滾到正確數字 */
 function animateMealNumbers() {
-  animateNumbers([["totalBalance", "$", ""], ["peopleCount", "", " 人"], ["negativeCount", "", " 人"]]);
+  odometer($("totalBalance"));
+  animateNumbers([["peopleCount", "", " 人"], ["negativeCount", "", " 人"]]);
 }
 function animateClaimsNumbers() {
-  animateNumbers([["claimsUnpaid", "$", ""], ["claimsPaid", "$", ""]]);
+  odometer($("claimsUnpaid")); odometer($("claimsPaid"));
+}
+/* 數字翻牌：每一位像里程表上下翻 */
+function odometer(el) {
+  if (!el || el.dataset.num === undefined) return;
+  const target = Number(el.dataset.num);
+  const sign = target < 0 ? "-" : "";
+  const s = fmt(Math.abs(target));
+  el.innerHTML = sign + "$" + [...s].map((c) => c === "," ? '<span class="odo-comma">,</span>'
+    : `<span class="odo-digit"><span class="odo-strip">${[0,1,2,3,4,5,6,7,8,9].map((d) => `<span>${d}</span>`).join("")}</span></span>`).join("");
+  const digits = [...s].filter((c) => c !== ",").map(Number);
+  const strips = el.querySelectorAll(".odo-strip");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    strips.forEach((st, i) => {
+      st.style.transitionDelay = ((strips.length - 1 - i) * 0.07) + "s";
+      st.style.transform = `translateY(${-digits[i] * 1.15}em)`;
+    });
+  }));
 }
 function animateNumbers(list) {
   list.forEach(([id, pre, suf]) => {

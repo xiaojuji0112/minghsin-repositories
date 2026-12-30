@@ -649,6 +649,7 @@ async function submitClaim() {
       await api("/api/claims", { method: "POST", body: JSON.stringify(body) });
     editingClaimId = null;
     await loadState(); openClaims(claimPersonId);
+    showToast("✓ 請領已儲存");
   } catch (e) { setStatus("claimFormStatus", e.message, "error"); }
   $("claimSubmit").disabled = false;
 }
@@ -803,9 +804,11 @@ async function submitAnn() {
       await api("/api/announcements/" + editingAnnId, { method: "PUT", body: JSON.stringify(body) });
     else
       await api("/api/announcements", { method: "POST", body: JSON.stringify(body) });
+    const wasEditing = !!editingAnnId;
     resetAnnForm();
     $("annSheet").classList.add("hidden");
     await loadState();
+    showToast(wasEditing ? "✓ 公告已更新" : "✓ 已發布公告");
   } catch (e) { setStatus("annStatus", e.message, "error"); }
   $("annSubmit").disabled = false;
 }
@@ -1268,6 +1271,7 @@ async function submitTodo() {
     else await api("/api/todos", { method: "POST", body: JSON.stringify(body) });
     $("todoSheet").classList.add("hidden");
     await loadState();
+    showToast("✓ 待辦已儲存");
   } catch (e) { setStatus("todoFormStatus", e.message, "error"); }
   $("todoSubmit").disabled = false;
 }
@@ -1531,6 +1535,7 @@ async function submitFund() {
     else await api("/api/fund-claims", { method: "POST", body: JSON.stringify(body) });
     $("fundSheet").classList.add("hidden");
     await loadState();
+    showToast("✓ 明細已儲存");
   } catch (e) { setStatus("fundFormStatus", e.message, "error"); }
   $("fundSubmit").disabled = false;
 }

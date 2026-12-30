@@ -180,6 +180,14 @@ function openDetail(personId) {
   bal.textContent = "餐費剩餘 $" + fmt(p.balance);
   bal.className = p.balance < 0 ? "negative" : "";
   const txs = state.transactions.filter((t) => t.person_id === personId);
+  const monthPrefix = isoDate(new Date()).slice(0, 7);
+  let mIn = 0, mOut = 0;
+  for (const t of txs) {
+    if (!String(t.date).startsWith(monthPrefix)) continue;
+    if (t.amount > 0) mIn += t.amount; else mOut += -t.amount;
+  }
+  $("detailMonthIn").textContent = "$" + fmt(mIn);
+  $("detailMonthOut").textContent = "$" + fmt(mOut);
   let running = 0;
   const rows = txs.map((t) => { running += t.amount; return { ...t, running }; }).reverse();
   $("detailList").innerHTML = rows.length ? rows.map((t) => `

@@ -1718,8 +1718,38 @@ function showView() {
     }
   }
 }
+let navDragged = false;
+(function initNavDrag() {
+  const nav = document.querySelector(".bottom-nav");
+  const pill = $("navPill");
+  if (!nav || !pill) return;
+  let startX = 0, dragging = false;
+  nav.addEventListener("pointerdown", (e) => { startX = e.clientX; dragging = false; });
+  nav.addEventListener("pointermove", (e) => {
+    if (!e.buttons) return;
+    if (!dragging && Math.abs(e.clientX - startX) < 12) return;
+    dragging = true; navDragged = true;
+    nav.classList.add("nav-dragging");
+    const r = nav.getBoundingClientRect();
+    const btns = [...nav.querySelectorAll(".nav-btn")];
+    const w = btns[0].offsetWidth;
+    let x = e.clientX - r.left - w / 2;
+    x = Math.max(10, Math.min(r.width - w - 10, x));
+    pill.style.opacity = "1"; pill.style.left = x + "px"; pill.style.width = w + "px";
+  });
+  nav.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false; nav.classList.remove("nav-dragging");
+    const r = nav.getBoundingClientRect();
+    const btns = [...nav.querySelectorAll(".nav-btn")];
+    const i = Math.max(0, Math.min(btns.length - 1, Math.floor((e.clientX - r.left) / r.width * btns.length)));
+    btns[i].click();
+    setTimeout(() => { navDragged = false; }, 50);
+  });
+})();
 document.querySelectorAll(".nav-btn").forEach((btn) =>
   btn.addEventListener("click", () => {
+    if (navDragged && btn.dataset.section !== currentSection) { /* 拖曳放開觸發的 click 照常切換 */ }
     currentSection = btn.dataset.section; showView(); renderFund();
     if (currentSection === "meal") animateMealNumbers();
     if (currentSection === "claims") animateClaimsNumbers();

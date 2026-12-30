@@ -645,7 +645,8 @@ html, body { min-height:100dvh; }
   position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom));
   transform: translate(-50%, 16px); z-index: 60;
   background: #1f2a3a; border: 1px solid rgba(46,127,217,.55); color: #fff;
-  padding: 12px 22px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  padding: 10px 20px 10px 12px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
   opacity: 0; pointer-events: none; white-space: nowrap; max-width: 92vw;
   overflow: hidden; text-overflow: ellipsis;
   transition: opacity .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1);
@@ -688,3 +689,14 @@ html, body { min-height:100dvh; }
 .odo-strip span { height: 1.15em; line-height: 1.15em; text-align: center; }
 .odo-comma { line-height: 1.15em; }
 @media (prefers-reduced-motion: reduce) { .odo-strip { transition: none; } }
+
+/* 成功打勾 Toast（2026-12-30） */
+.toast-check { width: 30px; height: 30px; flex: none; }
+.toast-check circle { fill: none; stroke: #35c759; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 76; stroke-dashoffset: 76; }
+.toast-check path { fill: none; stroke: #35c759; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+#toastBar.show .toast-check circle { animation: toast-draw .5s ease forwards; }
+#toastBar.show .toast-check path { animation: toast-draw .35s .32s ease forwards; }
+@keyframes toast-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #toastBar.show .toast-check circle, #toastBar.show .toast-check path { animation: none; stroke-dashoffset: 0; }
+}

@@ -111,12 +111,13 @@ async function loadState() {
 
 function setStatus(id, msg, kind = "") {
   const el = $(id); el.textContent = msg; el.className = "status " + kind;
-  if (kind === "ok" && msg) showToast("✓ " + msg);
+  if (kind === "ok" && msg) showToast(msg);
 }
 let toastTimer = null;
 function showToast(msg) {
   const t = $("toastBar"); if (!t) return;
-  t.textContent = msg; t.classList.add("show");
+  $("toastText").textContent = String(msg).replace(/^✓\s*/, "");
+  t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }

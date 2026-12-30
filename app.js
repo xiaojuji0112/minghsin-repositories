@@ -127,9 +127,13 @@ const bonusTotal = () => (state.transactions || []).filter(isBonusTx).reduce((s,
 function renderHome() {
   const people = state.people.filter((p) => p.active);
   const total = people.reduce((s, p) => s + p.balance, 0) - bonusTotal();
+  $("totalBalance").dataset.num = total;
   $("totalBalance").textContent = "$" + fmt(total);
+  $("peopleCount").dataset.num = people.length;
   $("peopleCount").textContent = people.length + " 人";
-  $("negativeCount").textContent = people.filter((p) => p.balance < 0).length + " 人";
+  const negCount = people.filter((p) => p.balance < 0).length;
+  $("negativeCount").dataset.num = negCount;
+  $("negativeCount").textContent = negCount + " 人";
 
   const list = [...people].sort((a, b) => a.balance - b.balance);
 
@@ -1601,6 +1605,20 @@ function renderAll() { renderHome(); renderMonth(); renderAdmin(); renderClaims(
 /* ---------- wiring ---------- */
 let currentSection = "board";
 let currentMealTab = "home";
+/* 餐費數字滾動：點進餐費管理時總額／人數／負餘額從 0 滾到正確數字 */
+function animateMealNumbers() {
+  [["totalBalance", "$", ""], ["peopleCount", "", " 人"], ["negativeCount", "", " 人"]].forEach(([id, pre, suf]) => {
+    const el = $(id); if (!el || el.dataset.num === undefined) return;
+    const target = Number(el.dataset.num), t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min((t - t0) / 700, 1);
+      const v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      el.textContent = pre + fmt(v) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 function moveNavPill() {
   const pill = $("navPill"); if (!pill) return;
   const active = document.querySelector(".nav-btn.active");
@@ -1622,7 +1640,10 @@ function showView() {
     v.classList.toggle("active", v.id === viewId));
 }
 document.querySelectorAll(".nav-btn").forEach((btn) =>
-  btn.addEventListener("click", () => { currentSection = btn.dataset.section; showView(); renderFund(); }));
+  btn.addEventListener("click", () => {
+    currentSection = btn.dataset.section; showView(); renderFund();
+    if (currentSection === "meal") animateMealNumbers();
+  }));
 document.querySelectorAll("[data-meal-tab]").forEach((btn) =>
   btn.addEventListener("click", () => { currentMealTab = btn.dataset.mealTab; showView(); }));
 $("calPeopleAdd").addEventListener("click", openPeoplePicker);
@@ -1632,7 +1653,7 @@ $("notifyBtn").addEventListener("click", () => { renderNotify(); refreshPushBtn(
 $("notifyClose").addEventListener("click", () => { $("notifySheet").classList.add("hidden"); markNotifyRead(); });
 $("overviewBtn").addEventListener("click", () => { currentSection = "overview"; showView(); });
 document.querySelectorAll("[data-overview-go]").forEach((btn) =>
-  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); }));
+  btn.addEventListener("click", () => { currentSection = btn.dataset.overviewGo; showView(); renderFund(); renderAssets(); if (currentSection === "meal") animateMealNumbers(); }));
 $("adminBtn").addEventListener("click", () => {
   if (isAdmin()) { currentSection = "admin"; showView(); renderFund(); }
   else $("loginSheet").classList.remove("hidden");

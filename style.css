@@ -12,7 +12,10 @@ body {
   padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
 .topbar {
-  position: sticky; top: 0; z-index: 20; background:#17191c;
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(23,25,28,.72);
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,.08);
   display: flex; justify-content: space-between; align-items: center;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   color: #fff;
